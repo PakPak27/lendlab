@@ -89,23 +89,23 @@ Sprint 1 rows link to acceptance criteria (AC) and tests (TEST). Later-sprint ro
 
 ## 6. Verification status at Deliverable 2 (2026-11-28)
 
-Status words: **Planned** (contract and tests specified, not implemented), **Implemented** (code merged to `staging`), **Tested** (its automated tests exist, ran and passed in CI on the stated commit). An unexecuted test is never counted as Tested.
+Status words: **Planned** (contract and tests specified, not implemented), **Implemented** (code merged to `staging`), **Tested** (its automated tests exist, ran and passed in CI on the stated commit), **Checked** (verified by a recorded local run or manual check, not in CI; the evidence is named). An unexecuted test is never counted as Tested or Checked.
 
 | Requirement(s) | Feature | Sprint | Actual test files (level) | Status | Result and version |
 |---|---|---|---|---|---|
-| FR-01…08, BR-01…07, BR-14, NFR-01…05, NFR-11 | F-01…F-05 | 1 | `server/tests/unit/*`, `server/tests/api/{auth,access,items,categories,requests,checkout,constraints}.test.ts`, `client/src/**/*.test.tsx` | Tested | Pass in CI on every Sprint 2 PR and on the release candidate (counts in the Deliverable 2 PDF) |
+| FR-01…08, BR-01…07, BR-14, NFR-01…05, NFR-11 | F-01…F-05 | 1 | `server/tests/unit/*`, `server/tests/api/{auth,access,items,categories,requests,checkout,constraints}.test.ts`, `client/src/**/*.test.tsx` | Tested | Pass in CI on every Sprint 2 PR (#67–#73); the release-candidate run is planned after the `staging` → `main` merge |
 | BR-04 (CHG-01) | F-04 | Lab 7 | `loanLength.test.ts`, `requests.test.ts`, `items.test.ts`, `checkout.test.ts`, `constraints.test.ts`, `RequestPage.test.tsx` | Tested | Pass; released in `v0.1.1` |
 | FR-09, FR-10, BR-09 | F-06 | 2 | `rejectCancel.test.ts` (API), `requestInput.test.ts` (unit), `CustodianRequestsPage.test.tsx`, `MyBorrowingPage.test.tsx` | Tested | PR #67 CI 46137677125 pass |
 | FR-11, FR-19, BR-10 | F-07 | 2 | `returns.test.ts`, `CustodianLoansPage.test.tsx` | Tested | PR #68 CI 46138115785 pass |
 | FR-12, BR-11, BR-12 | F-08 | 2 | `overdue.test.ts` (unit + API), `MyBorrowingPage.test.tsx`, `RequestPage.test.tsx` | Tested | PR #69 CI 46138578909 pass |
 | BR-08 | F-09 | 2 | `borrowingLimit.test.ts` (unit + API), `MyBorrowingPage.test.tsx`, `RequestPage.test.tsx` | Tested | PR #70 CI 46138977559 pass |
 | FR-13, FR-14, BR-13, BR-05 | F-10 | 2 | `itemStatus.test.ts` (unit), `inventory.test.ts` (API), `InventoryPage.test.tsx` | Tested | PR #71 CI 46139536222 pass |
-| NFR-08 | SYS-03 | 2 | `client/e2e/responsive.spec.ts` (Playwright, 17 checks) | Tested (local E2E; not in CI) | 17/17 on the dev servers, commit `7390a49` |
+| NFR-08 | SYS-03 | 2 | `client/e2e/responsive.spec.ts` (Playwright, 17 checks) | Checked (local E2E; not in CI) | 17/17 on the dev servers, commit `7390a49` |
 | FR-15 | F-11 | 3 | `search.test.ts` (API), `CatalogPage.test.tsx` | Tested | PR #72 CI 46140036141 pass |
 | NFR-07 | F-11 | 3 | TEST-11-07 timing script | Planned | — |
 | FR-16, FR-17 | F-12 | 3 | `reports.test.ts`, `reportRange.test.ts`, `ReportsPage.test.tsx` | Planned | — |
 | FR-18 | F-13 | 3 | `history.test.ts`, `ItemHistoryPage.test.tsx` | Planned | — |
 | NFR-10 | SYS-03 | 3 | `client/e2e/a11y.spec.ts` (keyboard, labels, axe) | Planned | — |
-| NFR-06, NFR-09, NFR-12 | SYS-01, SYS-02 | 1 / Lab 5 | Post-deploy checks, pipeline, `.env.example` review | Tested (manual + pipeline) | Lab 5; re-checked on the Deliverable 2 release |
+| NFR-06, NFR-09, NFR-12 | SYS-01, SYS-02 | 1 / Lab 5 | Post-deploy checks, pipeline, `.env.example` review | Checked (manual + pipeline) | Lab 5 evidence (C-03, C-05); a re-check is planned after the Deliverable 2 release is deployed |
 
 **Coverage gaps at this checkpoint:** F-12, F-13, NFR-07 and NFR-10 are planned (Sprint 3, target 13 December). E2E tests (Sprint 1 journey and SYS-03) run locally, not in CI.
