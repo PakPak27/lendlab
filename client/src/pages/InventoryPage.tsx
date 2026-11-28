@@ -344,7 +344,7 @@ export default function InventoryPage() {
                         </button>
                       )}
                       {i.status === 'AVAILABLE' && (
-                        <button type="button" className="btn btn-outline-warning btn-sm" onClick={() => void changeStatus(i, 'MAINTENANCE')}>
+                        <button type="button" className="btn btn-outline-dark btn-sm" onClick={() => void changeStatus(i, 'MAINTENANCE')}>
                           Set to Maintenance
                         </button>
                       )}

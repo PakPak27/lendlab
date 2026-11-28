@@ -75,7 +75,8 @@ export default function MyBorrowingPage() {
 
   return (
     <div data-testid="page-my-borrowing">
-      <h1 className="h3 mb-3">My Borrowing</h1>
+      <h1 className="h3 mb-1">My Borrowing</h1>
+      <p className="text-secondary mb-2">Your requests and loans, newest first.</p>
 
       {flash && (
         <div className="alert alert-success" role="status">
