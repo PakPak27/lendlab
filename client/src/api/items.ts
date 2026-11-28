@@ -11,14 +11,50 @@ export interface CatalogItem {
   status: ItemStatus;
 }
 
-// GET /api/items (F-03). `status` is optional; empty means all non-retired items.
-export async function fetchCatalog(status?: ItemStatus | ''): Promise<CatalogItem[]> {
-  const query = status ? `?status=${encodeURIComponent(status)}` : '';
-  const res = await apiFetch<{ items: CatalogItem[] }>(`/api/items${query}`);
+// GET /api/items (F-03, F-11). Empty filters are left out, so "no filters" is plain /api/items.
+export interface CatalogFilters {
+  status?: ItemStatus | '';
+  q?: string;
+  categoryId?: string;
+  locationId?: string;
+  page?: number;
+}
+export interface CatalogPage {
+  items: CatalogItem[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
+
+export function catalogQuery(f: CatalogFilters): string {
+  const params = new URLSearchParams();
+  if (f.q?.trim()) params.set('q', f.q.trim());
+  if (f.categoryId) params.set('categoryId', f.categoryId);
+  if (f.locationId) params.set('locationId', f.locationId);
+  if (f.status) params.set('status', f.status);
+  if (f.page && f.page > 1) params.set('page', String(f.page));
+  const s = params.toString();
+  return s ? `?${s}` : '';
+}
+
+export async function fetchCatalog(filters: CatalogFilters = {}): Promise<CatalogPage> {
+  const res = await apiFetch<Partial<CatalogPage>>(`/api/items${catalogQuery(filters)}`);
   if (!res || !Array.isArray(res.items)) {
     throw new Error('Unexpected response from the server.');
   }
-  return res.items;
+  return { items: res.items, page: res.page ?? 1, pageSize: res.pageSize ?? res.items.length, total: res.total ?? res.items.length };
+}
+
+// GET /api/locations and GET /api/categories (F-11 filter options). Failures leave the selects empty.
+export async function fetchFilterOptions() {
+  const [locs, cats] = await Promise.allSettled([
+    apiFetch<{ locations: Array<{ id: number; code: string; name: string }> }>('/api/locations'),
+    apiFetch<{ categories: Array<{ id: number; name: string }> }>('/api/categories'),
+  ]);
+  return {
+    locations: locs.status === 'fulfilled' ? locs.value?.locations ?? [] : [],
+    categories: cats.status === 'fulfilled' ? cats.value?.categories ?? [] : [],
+  };
 }
 
 export interface CatalogItemDetail extends CatalogItem {
