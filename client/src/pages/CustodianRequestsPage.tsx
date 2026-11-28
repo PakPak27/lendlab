@@ -115,7 +115,8 @@ export default function CustodianRequestsPage() {
 
   return (
     <div data-testid="page-custodian-requests">
-      <h1 className="h3 mb-3">Requests</h1>
+      <h1 className="h3 mb-1">Requests</h1>
+      <p className="text-secondary mb-3">Pending requests in your locations, oldest first. Check out or reject each one.</p>
 
       {toast && (
         <div className="alert alert-success d-flex justify-content-between" role="status">
@@ -144,7 +145,7 @@ export default function CustodianRequestsPage() {
 
       {rows && rows.length > 0 && (
         <div className="table-responsive">
-          <table className="table align-middle">
+          <table className="table align-middle table-cards">
             <thead>
               <tr>
                 <th>Requested on</th>
@@ -159,12 +160,12 @@ export default function CustodianRequestsPage() {
             <tbody>
               {rows.map((row) => (
                 <tr key={row.id}>
-                  <td>{formatDate(new Date(row.createdAt))}</td>
-                  <td>{row.borrower.name}</td>
-                  <td>{row.item.assetTag}</td>
-                  <td>{row.item.name}</td>
-                  <td>{row.purpose}</td>
-                  <td>{row.requestedDays}</td>
+                  <td data-label="Requested on">{formatDate(new Date(row.createdAt))}</td>
+                  <td data-label="Borrower">{row.borrower.name}</td>
+                  <td data-label="Asset tag">{row.item.assetTag}</td>
+                  <td data-label="Item">{row.item.name}</td>
+                  <td data-label="Purpose">{row.purpose}</td>
+                  <td data-label="Days">{row.requestedDays}</td>
                   <td className="text-end">
                     <div className="d-flex gap-2 justify-content-end">
                       <button type="button" className="btn btn-primary btn-sm" onClick={() => setConfirming(row)}>
