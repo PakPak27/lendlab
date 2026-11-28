@@ -131,3 +131,64 @@ describe('status filter (AC-03-02 in the UI)', () => {
     await waitFor(() => expect(String(fetchSpy.mock.calls.at(-1)?.[0])).toMatch(/\/api\/items$/));
   });
 });
+
+// F-11 (Sprint 3), TEST-11-06 / AC-11-06: search box, Category and Location filters, count text, Clear filters.
+describe('catalog search and filters (F-11)', () => {
+  const media = { id: 2, code: 'MEDIA', name: 'CPE Media Room' };
+  const cam = { id: 7, assetTag: 'CAM-001', name: 'Canon EOS M50', category: { id: 1, name: 'Camera' }, location: media, status: 'AVAILABLE' };
+
+  function mockSearch() {
+    return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes('/api/auth/me')) return json(200, { user: borrower });
+      if (url.endsWith('/api/categories')) return json(200, { categories: [{ id: 1, name: 'Camera' }, { id: 2, name: 'Laptop' }] });
+      if (url.endsWith('/api/locations')) return json(200, { locations: [hwLab, media] });
+      if (url.includes('/api/items')) {
+        const q = new URL(url, 'http://x').searchParams;
+        let list = [...items, cam];
+        if (q.get('q')) list = list.filter((i) => i.name.toLowerCase().includes(q.get('q')!.toLowerCase()));
+        if (q.get('locationId')) list = list.filter((i) => String(i.location.id) === q.get('locationId'));
+        return json(200, { items: list, page: 1, pageSize: 20, total: list.length });
+      }
+      return json(404, { error: { code: 'NOT_FOUND', message: 'Not found' } });
+    });
+  }
+
+  it('searches, filters by location, shows the count and clears the filters', async () => {
+    const spy = mockSearch();
+    renderCatalog();
+    await screen.findByText('LAP-001');
+    const user = userEvent.setup();
+    expect(screen.getByText('Showing 1–4 of 4')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Search'), 'canon');
+    await waitFor(() => expect(spy.mock.calls.some(([u]) => String(u).includes('/api/items?q=canon'))).toBe(true));
+    expect(await screen.findByText('Showing 1–1 of 1')).toBeInTheDocument();
+    expect(screen.getByText('CAM-001')).toBeInTheDocument();
+    expect(screen.queryByText('LAP-001')).not.toBeInTheDocument();
+
+    await user.clear(screen.getByLabelText('Search'));
+    await user.selectOptions(screen.getByLabelText('Location'), 'CPE Hardware Lab');
+    await waitFor(() => expect(spy.mock.calls.some(([u]) => String(u).endsWith('/api/items?locationId=1'))).toBe(true));
+    expect(await screen.findByText('Showing 1–3 of 3')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Category'), 'Camera');
+    await waitFor(() => expect(spy.mock.calls.some(([u]) => String(u).includes('categoryId=1'))).toBe(true));
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    await waitFor(() => expect(String(spy.mock.calls.at(-1)?.[0])).toMatch(/\/api\/items$/));
+    expect(screen.getByLabelText('Location')).toHaveValue('');
+    expect(screen.getByLabelText('Category')).toHaveValue('');
+  });
+
+  it('shows the no-match message for a search with no results', async () => {
+    mockSearch();
+    renderCatalog();
+    await screen.findByText('LAP-001');
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText('Search'), 'zzz');
+
+    expect(await screen.findByText('No items match your search.')).toBeInTheDocument();
+  });
+});
