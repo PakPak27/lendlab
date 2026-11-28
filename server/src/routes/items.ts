@@ -1,10 +1,18 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { validate } from '../middleware/validate.js';
-import { CATALOG_STATUSES, getCatalogItem, listCatalogItems } from '../services/itemService.js';
+import { CATALOG_STATUSES, getCatalogItem, listCatalogItems, listLocations } from '../services/itemService.js';
 
 // F-03 Equipment Catalog. Mounted under /api/items, which app.ts already guards with `authenticate` (F-02).
 export const itemsRouter = Router();
+
+// Query numbers arrive as text: digits only, then converted (same rule as ids).
+const queryInt = (label: string, min: number, max: number) =>
+  z
+    .string()
+    .regex(/^\d+$/, `${label} must be a whole number.`)
+    .transform(Number)
+    .refine((n) => n >= min && n <= max, `${label} must be ${min}–${max}.`);
 
 const listQuery = z.object({
   status: z
@@ -12,6 +20,12 @@ const listQuery = z.object({
       errorMap: () => ({ message: `Status must be one of ${CATALOG_STATUSES.join(', ')}.` }),
     })
     .optional(),
+  // F-11 (Sprint 3)
+  q: z.string().trim().max(50, 'Search text must be at most 50 characters.').optional(),
+  categoryId: queryInt('Category', 1, 2_147_483_647).optional(),
+  locationId: queryInt('Location', 1, 2_147_483_647).optional(),
+  page: queryInt('Page', 1, 100_000).optional(),
+  pageSize: queryInt('Page size', 1, 50).optional(),
 });
 
 const idParams = z.object({
@@ -25,8 +39,7 @@ const idParams = z.object({
 
 itemsRouter.get('/', validate(listQuery, 'query'), async (req, res, next) => {
   try {
-    const { status } = req.query as z.infer<typeof listQuery>;
-    res.json({ items: await listCatalogItems(status) });
+    res.json(await listCatalogItems(req.query as z.infer<typeof listQuery>));
   } catch (err) {
     next(err);
   }
@@ -36,6 +49,17 @@ itemsRouter.get('/:id', validate(idParams, 'params'), async (req, res, next) => 
   try {
     const { id } = req.params as unknown as z.infer<typeof idParams>;
     res.json({ item: await getCatalogItem(id) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// F-11: GET /api/locations, for the catalog's Location filter (every signed-in user).
+export const locationsRouter = Router();
+
+locationsRouter.get('/', async (_req, res, next) => {
+  try {
+    res.json({ locations: await listLocations() });
   } catch (err) {
     next(err);
   }

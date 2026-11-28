@@ -7,7 +7,7 @@ import { getConfig } from './config.js';
 import { healthRouter } from './routes/health.js';
 import { authRouter } from './routes/auth.js';
 import { categoriesRouter } from './routes/categories.js';
-import { itemsRouter } from './routes/items.js';
+import { itemsRouter, locationsRouter } from './routes/items.js';
 import { requestsRouter } from './routes/requests.js';
 import { authenticate } from './middleware/authenticate.js';
 import { requireRole } from './middleware/requireRole.js';
@@ -44,11 +44,13 @@ export function createApp() {
   // F-02: access guards. Order is 401 (authenticate) -> 403 (role) -> 404 (record scope) -> 409 (business rule).
   // They sit in front of the feature routers below, so a feature cannot forget them.
   app.use('/api/items', authenticate);
+  app.use('/api/locations', authenticate); // F-11
   app.use('/api/requests', authenticate, requireRole('BORROWER')); // BR-07: custodians cannot create or read borrower requests
   app.use('/api/custodian', authenticate, requireRole('CUSTODIAN')); // BR-07: borrowers cannot use custodian operations
 
   // Feature routers (each behind the guards above).
-  app.use('/api/items', itemsRouter); // F-03
+  app.use('/api/items', itemsRouter); // F-03, F-11
+  app.use('/api/locations', locationsRouter); // F-11
   app.use('/api/requests', requestsRouter); // F-04
   app.use('/api/custodian', custodianRouter); // F-05
 
