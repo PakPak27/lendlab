@@ -10,6 +10,7 @@ Sprint 1 rows link to acceptance criteria (AC) and tests (TEST). Later-sprint ro
 |---|---|---|
 | v0.1 | 2026-11-05 | Baseline matrix; Sprint 1 AC/TEST links added |
 | v0.2 | 2026-11-26 | CHG-01 (Issue #50): BR-04 row and FR-05 links updated; change row added |
+| v0.3 | 2026-11-28 | Deliverable 2: Sprint 2 and F-11 rows linked to their AC and tests; §6 verification status with actual test files and results |
 
 ## 1. Functional requirements
 
@@ -23,17 +24,17 @@ Sprint 1 rows link to acceptance criteria (AC) and tests (TEST). Later-sprint ro
 | FR-06 | View own requests and loans | F-04 | 1 | AC-04-05, AC-04-06 / TEST-04-09, TEST-04-10 |
 | FR-07 | Custodian views pending requests | F-05 | 1 | AC-05-01 / TEST-05-01 |
 | FR-08 | Custodian checks out | F-05 | 1 | AC-05-02, AC-05-06, AC-05-07 / TEST-05-02, TEST-05-07, TEST-05-08 |
-| FR-09 | Custodian rejects with reason | F-06 | 2 | Sprint 2 contract |
-| FR-10 | Borrower cancels | F-06 | 2 | Sprint 2 contract |
-| FR-11 | Record return | F-07 | 2 | Sprint 2 contract |
-| FR-12 | Overdue display | F-08 | 2 | Sprint 2 contract |
-| FR-13 | Add / edit items | F-10 | 2 | Sprint 2 contract |
-| FR-14 | Change item status | F-10 | 2 | Sprint 2 contract |
-| FR-15 | Search and filter catalog | F-11 | 3 | Sprint 3 contract |
-| FR-16 | Inventory summary | F-12 | 3 | Sprint 3 contract |
-| FR-17 | Loan report | F-12 | 3 | Sprint 3 contract |
-| FR-18 | Item loan history | F-13 | 3 | Sprint 3 contract |
-| FR-19 | Custodian views active loans | F-07 | 2 | Sprint 2 contract |
+| FR-09 | Custodian rejects with reason | F-06 | 2 | AC-06-01…04, AC-06-06, AC-06-07 / TEST-06-01…04, TEST-06-06…08 |
+| FR-10 | Borrower cancels | F-06 | 2 | AC-06-03, AC-06-05, AC-06-07 / TEST-06-03, TEST-06-05, TEST-06-08 |
+| FR-11 | Record return | F-07 | 2 | AC-07-02…07 / TEST-07-02…07 |
+| FR-12 | Overdue display | F-08 | 2 | AC-08-01, AC-08-02, AC-08-06 / TEST-08-01, TEST-08-02, TEST-08-06 |
+| FR-13 | Add / edit items | F-10 | 2 | AC-10-01…04, AC-10-08 / TEST-10-02…05, TEST-10-09 |
+| FR-14 | Change item status | F-10 | 2 | AC-10-05, AC-10-06 / TEST-10-01, TEST-10-06, TEST-10-07 |
+| FR-15 | Search and filter catalog | F-11 | 3 | AC-11-01…06 / TEST-11-01…06 |
+| FR-16 | Inventory summary | F-12 | 3 | AC-12-01 / TEST-12-01 (planned) |
+| FR-17 | Loan report | F-12 | 3 | AC-12-02…05 / TEST-12-02…06 (planned) |
+| FR-18 | Item loan history | F-13 | 3 | AC-13-01…04 / TEST-13-01…04 (planned) |
+| FR-19 | Custodian views active loans | F-07 | 2 | AC-07-01 / TEST-07-01, TEST-07-07 |
 
 ## 2. Business rules
 
@@ -43,15 +44,15 @@ Sprint 1 rows link to acceptance criteria (AC) and tests (TEST). Later-sprint ro
 | BR-02 | One open commitment per item; request reserves item | F-04, F-05 | 1 | AC-04-01, AC-04-03, AC-05-04 / TEST-04-01, TEST-04-03, TEST-04-04, TEST-05-04, TEST-05-06 |
 | BR-03 | Checkout only for Pending + Reserved; atomic; once | F-05 | 1 | AC-05-02, AC-05-03, AC-05-05 / TEST-05-02, TEST-05-03, TEST-05-05 |
 | BR-04 | Loan length 1 to the category maximum (CHG-01); due date = checkout + days | F-03, F-04, F-05 | 1 | AC-04-04, AC-04-08, AC-04-09, AC-04-10, AC-05-02 / TEST-04-05, TEST-04-06, TEST-04-13…19, TEST-05-02, TEST-05-09 |
-| BR-05 | Custodian acts only in assigned locations | F-02, F-05, F-10 | 1 (F-10 in 2) | AC-02-05, AC-02-06 / TEST-02-05, TEST-02-06 |
+| BR-05 | Custodian acts only in assigned locations | F-02, F-05, F-06, F-07, F-10 | 1 (F-06/07/10 in 2) | AC-02-05, AC-02-06, AC-06-04, AC-07-05, AC-10-07 / TEST-02-05, TEST-02-06, TEST-06-04, TEST-07-05, TEST-10-08 |
 | BR-06 | Borrower sees only own records | F-02, F-04 | 1 | AC-02-04, AC-04-05 / TEST-02-04, TEST-04-09 |
 | BR-07 | Role restrictions on operations | F-02 | 1 | AC-02-02, AC-02-03 / TEST-02-02, TEST-02-03, TEST-02-07 |
-| BR-08 | Max 3 open commitments per borrower | F-09 | 2 | Sprint 2 contract |
-| BR-09 | Rejection reason; release item | F-06 | 2 | Sprint 2 contract |
-| BR-10 | Return sets loan Returned and item Available/Maintenance | F-07 | 2 | Sprint 2 contract |
-| BR-11 | Overdue definition | F-08 | 2 | Sprint 2 contract |
-| BR-12 | Overdue borrowers cannot request | F-08 | 2 | Sprint 2 contract |
-| BR-13 | Status change restrictions | F-10 | 2 | Sprint 2 contract |
+| BR-08 | Max 3 open commitments per borrower | F-09 | 2 | AC-09-01…07 / TEST-09-01…07 |
+| BR-09 | Rejection reason; release item | F-06 | 2 | AC-06-01…03, AC-06-05 / TEST-06-01…03, TEST-06-05, TEST-06-07 |
+| BR-10 | Return sets loan Returned and item Available/Maintenance | F-07 | 2 | AC-07-02…04 / TEST-07-02…04 |
+| BR-11 | Overdue definition | F-08 | 2 | AC-08-01, AC-08-02 / TEST-08-01, TEST-08-02 |
+| BR-12 | Overdue borrowers cannot request | F-08 | 2 | AC-08-03…05 / TEST-08-03…05, SIT2-03 |
+| BR-13 | Status change restrictions | F-10 | 2 | AC-10-05, AC-10-06 / TEST-10-01, TEST-10-06, TEST-10-07 |
 | BR-14 | Purpose 5–200 characters | F-04 | 1 | AC-04-04 / TEST-04-07 |
 
 ## 3. Non-functional requirements
@@ -62,12 +63,12 @@ Sprint 1 rows link to acceptance criteria (AC) and tests (TEST). Later-sprint ro
 | NFR-02 | 401 without session, no data | F-01, F-02 | 1 | AC-01-04, AC-02-01 / TEST-01-05, TEST-02-01 |
 | NFR-03 | Backend authorization; 403/404, no change | F-02 | 1 | AC-02-02…06 / TEST-02-02…06 |
 | NFR-04 | 8 h expiry; logout revokes | F-01 | 1 | AC-01-04, AC-01-05 / TEST-01-05, TEST-01-06, TEST-01-07 |
-| NFR-05 | No double reservation / loan under concurrency | F-04, F-05 | 1 | AC-04-03, AC-05-04 / TEST-04-03, TEST-04-04, TEST-05-04, TEST-05-06 |
+| NFR-05 | No double reservation / loan under concurrency | F-04, F-05, F-06, F-07, F-09 | 1, 2 | AC-04-03, AC-05-04, AC-06-06, AC-07-04, AC-09-06 / TEST-04-03, TEST-04-04, TEST-05-04, TEST-05-06, TEST-06-06, TEST-07-04, TEST-09-06 |
 | NFR-06 | Data survives restart and redeploy | SYS-01, SYS-02 | 1 / Lab 5 | SIT-02 (manual, Sprint 1); Lab 5 C-05 |
-| NFR-07 | Catalog p95 < 500 ms at 200 items | F-11 | 3 | Sprint 3 contract |
-| NFR-08 | Usable at 375 px and 1280 px | SYS-03 | 2 / 3 | Sprint 2/3 contracts |
+| NFR-07 | Catalog p95 < 500 ms at 200 items | F-11 | 3 | TEST-11-07 (planned, Sprint 3) |
+| NFR-08 | Usable at 375 px and 1280 px | SYS-03 | 2 / 3 | AC-S3-01…03 / TEST-S3-01…03 |
 | NFR-09 | Settings from environment; no secrets in Git | SYS-01, SYS-02 | 1 / Lab 5 | SDS §8 review; `.env.example`; Lab 5 C-03 |
-| NFR-10 | Keyboard and contrast | SYS-03 | 3 | Sprint 3 contract |
+| NFR-10 | Keyboard and contrast | SYS-03 | 3 | AC-S3-04…06 / TEST-S3-04…06 (planned) |
 | NFR-11 | Standard JSON error shape | SYS-01 | 1 | Asserted in every negative API test (e.g. TEST-01-02, TEST-04-02) |
 | NFR-12 | Docker image on Cloud Run + Cloud SQL | SYS-02 | Lab 5 | Lab 5 evidence |
 
@@ -85,3 +86,26 @@ Sprint 1 rows link to acceptance criteria (AC) and tests (TEST). Later-sprint ro
 | Change | Date | Requirement | Old → new | Reason | Issue / impact |
 |---|---|---|---|---|---|
 | CHG-01 | 2026-11-26 | BR-04 | 1–14 days for every item → 1 to the category maximum (Laptop 7, Camera 3, Projector 3, Microcontroller Kit 14) | Cameras and projectors are scarce and needed for short events | #50 / [labs/lab07/impact.md](labs/lab07/impact.md) |
+
+## 6. Verification status at Deliverable 2 (2026-11-28)
+
+Status words: **Planned** (contract and tests specified, not implemented), **Implemented** (code merged to `staging`), **Tested** (its automated tests exist, ran and passed in CI on the stated commit). An unexecuted test is never counted as Tested.
+
+| Requirement(s) | Feature | Sprint | Actual test files (level) | Status | Result and version |
+|---|---|---|---|---|---|
+| FR-01…08, BR-01…07, BR-14, NFR-01…05, NFR-11 | F-01…F-05 | 1 | `server/tests/unit/*`, `server/tests/api/{auth,access,items,categories,requests,checkout,constraints}.test.ts`, `client/src/**/*.test.tsx` | Tested | Pass in CI on every Sprint 2 PR and on the release candidate (counts in the Deliverable 2 PDF) |
+| BR-04 (CHG-01) | F-04 | Lab 7 | `loanLength.test.ts`, `requests.test.ts`, `items.test.ts`, `checkout.test.ts`, `constraints.test.ts`, `RequestPage.test.tsx` | Tested | Pass; released in `v0.1.1` |
+| FR-09, FR-10, BR-09 | F-06 | 2 | `rejectCancel.test.ts` (API), `requestInput.test.ts` (unit), `CustodianRequestsPage.test.tsx`, `MyBorrowingPage.test.tsx` | Tested | PR #67 CI 46137677125 pass |
+| FR-11, FR-19, BR-10 | F-07 | 2 | `returns.test.ts`, `CustodianLoansPage.test.tsx` | Tested | PR #68 CI 46138115785 pass |
+| FR-12, BR-11, BR-12 | F-08 | 2 | `overdue.test.ts` (unit + API), `MyBorrowingPage.test.tsx`, `RequestPage.test.tsx` | Tested | PR #69 CI 46138578909 pass |
+| BR-08 | F-09 | 2 | `borrowingLimit.test.ts` (unit + API), `MyBorrowingPage.test.tsx`, `RequestPage.test.tsx` | Tested | PR #70 CI 46138977559 pass |
+| FR-13, FR-14, BR-13, BR-05 | F-10 | 2 | `itemStatus.test.ts` (unit), `inventory.test.ts` (API), `InventoryPage.test.tsx` | Tested | PR #71 CI 46139536222 pass |
+| NFR-08 | SYS-03 | 2 | `client/e2e/responsive.spec.ts` (Playwright, 17 checks) | Tested (local E2E; not in CI) | 17/17 on the dev servers, commit `7390a49` |
+| FR-15 | F-11 | 3 | `search.test.ts` (API), `CatalogPage.test.tsx` | Tested | PR #72 CI 46140036141 pass |
+| NFR-07 | F-11 | 3 | TEST-11-07 timing script | Planned | — |
+| FR-16, FR-17 | F-12 | 3 | `reports.test.ts`, `reportRange.test.ts`, `ReportsPage.test.tsx` | Planned | — |
+| FR-18 | F-13 | 3 | `history.test.ts`, `ItemHistoryPage.test.tsx` | Planned | — |
+| NFR-10 | SYS-03 | 3 | `client/e2e/a11y.spec.ts` (keyboard, labels, axe) | Planned | — |
+| NFR-06, NFR-09, NFR-12 | SYS-01, SYS-02 | 1 / Lab 5 | Post-deploy checks, pipeline, `.env.example` review | Tested (manual + pipeline) | Lab 5; re-checked on the Deliverable 2 release |
+
+**Coverage gaps at this checkpoint:** F-12, F-13, NFR-07 and NFR-10 are planned (Sprint 3, target 13 December). E2E tests (Sprint 1 journey and SYS-03) run locally, not in CI.
