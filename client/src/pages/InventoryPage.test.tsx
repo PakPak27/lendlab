@@ -19,7 +19,8 @@ type Handler = (init?: RequestInit) => Response;
 function mockApi(handlers: { create?: Handler; status?: Handler } = {}) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input);
-    if (url.endsWith('/api/categories')) return json(200, { categories: [laptop, { id: 3, name: 'Microcontroller Kit' }] });
+    // GET /api/categories returns a plain array (F-03 contract, AC-03-04). #77: the old mock used { categories }, which hid the defect.
+    if (url.endsWith('/api/categories')) return json(200, [laptop, { id: 3, name: 'Microcontroller Kit' }]);
     if (url.endsWith('/api/custodian/items') && init?.method === 'POST') return handlers.create!(init);
     if (/\/api\/custodian\/items\/\d+\/status$/.test(url)) return handlers.status!(init);
     if (url.endsWith('/api/custodian/items')) return json(200, { items });
