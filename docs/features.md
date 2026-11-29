@@ -45,6 +45,6 @@ Version v0.1 — 2026-11-05. Requirement IDs refer to [srs.md](srs.md).
 | F-08 | Tested, merged to staging | `sprints/sprint-2/F-08-overdue.md` | #62 / PR #69 |
 | F-09 | Tested, merged to staging | `sprints/sprint-2/F-09-borrowing-limit.md` | #63 / PR #70 |
 | F-10 | Tested, merged to staging | `sprints/sprint-2/F-10-inventory.md` | #64 / PR #71 |
-| SYS-03 (responsive) | Tested (local E2E) | `sprints/sprint-2/SYS-03-responsive.md` | #65 / PR #73 |
+| SYS-03 (responsive) | Checked (local E2E; not in CI) | `sprints/sprint-2/SYS-03-responsive.md` | #65 / PR #73 |
 | F-11 | Tested (Sprint 3 workflow; NFR-07 timing planned) | `sprints/sprint-3/F-11-search-filter.md` | #66 / PR #72 |
 | F-12, F-13, SYS-03 (accessibility) | Planned (contracts written) | `sprints/sprint-3/` | — |
