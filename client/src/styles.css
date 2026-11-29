@@ -90,3 +90,188 @@ body {
     justify-self: start;
   }
 }
+
+/* ---- SYS-03 (Sprint 2): shared visual design and responsive layout (NFR-08) ---- */
+:root {
+  --ll-ink: #14213d;
+  --ll-muted: #5c6b80;
+  --ll-surface: #ffffff;
+  --ll-line: #e3e8ef;
+  --ll-radius: 0.75rem;
+  --bs-primary: #2952cc;
+  --bs-primary-rgb: 41, 82, 204;
+  --bs-link-color: #2952cc;
+  --bs-link-color-rgb: 41, 82, 204;
+  --bs-body-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Thai', sans-serif;
+}
+
+body {
+  background: linear-gradient(180deg, #eef2fb 0, #f6f8fc 18rem, #f6f8fc 100%);
+  color: var(--ll-ink);
+  min-height: 100vh;
+}
+
+.btn-primary {
+  --bs-btn-bg: #2952cc;
+  --bs-btn-border-color: #2952cc;
+  --bs-btn-hover-bg: #1f43ad;
+  --bs-btn-hover-border-color: #1f43ad;
+  --bs-btn-active-bg: #1a3994;
+  --bs-btn-disabled-bg: #2952cc;
+  --bs-btn-disabled-border-color: #2952cc;
+}
+
+.app-navbar {
+  background: linear-gradient(90deg, #1c3aa9, #2952cc 55%, #3a6ee8);
+  box-shadow: 0 2px 12px rgba(20, 33, 61, 0.18);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-weight: 800;
+}
+
+.app-navbar .nav-link {
+  border-radius: 0.5rem;
+  padding-inline: 0.75rem !important;
+}
+
+.app-navbar .nav-link.active {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.app-main h1 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Content blocks sit on white cards. */
+.app-main .table-responsive,
+.app-main .catalog-list,
+.app-main .borrow-list,
+.app-main form.card,
+.app-main .card {
+  background: var(--ll-surface);
+  border: 1px solid var(--ll-line);
+  border-radius: var(--ll-radius);
+  box-shadow: 0 1px 2px rgba(20, 33, 61, 0.05);
+}
+
+.app-main .catalog-list,
+.app-main .borrow-list {
+  padding: 0.5rem 1rem;
+}
+
+.app-main .table-responsive {
+  padding: 0.25rem 0.75rem;
+}
+
+.app-main .table {
+  margin-bottom: 0;
+}
+
+.app-main .table > thead th {
+  color: var(--ll-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-bottom-color: var(--ll-line);
+}
+
+.catalog-row:last-child,
+.borrow-row:last-child {
+  border-bottom: 0 !important;
+}
+
+.alert {
+  border-radius: var(--ll-radius);
+}
+
+.login-card {
+  margin-top: 2rem;
+  box-shadow: 0 12px 32px rgba(20, 33, 61, 0.1);
+}
+
+.form-control:focus,
+.form-select:focus,
+.btn:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(41, 82, 204, 0.3);
+}
+
+/* Tables become cards below 768 px: each cell shows its column name (data-label). */
+@media (max-width: 767.98px) {
+  .app-main .table-responsive {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .table-cards,
+  .table-cards tbody,
+  .table-cards tr,
+  .table-cards td {
+    display: block;
+    width: 100%;
+  }
+
+  .table-cards thead {
+    display: none;
+  }
+
+  .table-cards tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 0.75rem;
+    background: var(--ll-surface);
+    border: 1px solid var(--ll-line);
+    border-radius: var(--ll-radius);
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    box-shadow: 0 1px 2px rgba(20, 33, 61, 0.05);
+  }
+
+  .table-cards td {
+    border: 0;
+    padding: 0.2rem 0;
+    overflow-wrap: anywhere;
+  }
+
+  .table-cards td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    color: var(--ll-muted);
+    font-weight: 600;
+  }
+
+  .table-cards td[data-label='Item'],
+  .table-cards td[data-label='Name'],
+  .table-cards td[data-label='Purpose'],
+  .table-cards td.text-end {
+    grid-column: 1 / -1;
+  }
+
+  .table-cards td.text-end {
+    text-align: left !important;
+    padding-top: 0.5rem;
+  }
+
+  .table-cards td.text-end .d-flex {
+    justify-content: stretch !important;
+  }
+
+  .table-cards td.text-end .btn {
+    flex: 1 1 auto;
+  }
+
+  .app-navbar .navbar-collapse {
+    padding-bottom: 0.5rem;
+  }
+}

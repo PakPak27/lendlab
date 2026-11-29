@@ -20,14 +20,47 @@ const catalogSelect = {
 
 const notRetired: Prisma.ItemWhereInput = { status: { not: 'RETIRED' satisfies ItemStatus } };
 
-export async function listCatalogItems(status?: CatalogStatus) {
-  const items = await prisma.item.findMany({
-    where: status ? { status } : notRetired,
-    select: catalogSelect,
-    orderBy: [{ name: 'asc' }, { assetTag: 'asc' }],
-  });
-  // Fixed key order in the response: id, assetTag, name, category, location, status.
-  return items.map(({ id, assetTag, name, category, location, status: s }) => ({
+// F-11 (Sprint 3): text search on name or asset tag, filters joined with AND, and pages.
+export interface CatalogQuery {
+  status?: CatalogStatus;
+  q?: string;
+  categoryId?: number;
+  locationId?: number;
+  page?: number;
+  pageSize?: number;
+}
+
+export async function listCatalogItems(query: CatalogQuery = {}) {
+  const page = query.page ?? 1;
+  const pageSize = query.pageSize ?? 20;
+  const text = query.q?.trim();
+  const where: Prisma.ItemWhereInput = {
+    AND: [
+      query.status ? { status: query.status } : notRetired, // RETIRED is never listed (F-03)
+      text
+        ? {
+            OR: [
+              { name: { contains: text, mode: 'insensitive' } },
+              { assetTag: { contains: text, mode: 'insensitive' } },
+            ],
+          }
+        : {},
+      query.categoryId ? { categoryId: query.categoryId } : {},
+      query.locationId ? { locationId: query.locationId } : {},
+    ],
+  };
+  const [rows, total] = await Promise.all([
+    prisma.item.findMany({
+      where,
+      select: catalogSelect,
+      orderBy: [{ name: 'asc' }, { assetTag: 'asc' }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+    prisma.item.count({ where }),
+  ]);
+  // Fixed key order in each item: id, assetTag, name, category, location, status.
+  const items = rows.map(({ id, assetTag, name, category, location, status: s }) => ({
     id,
     assetTag,
     name,
@@ -35,6 +68,12 @@ export async function listCatalogItems(status?: CatalogStatus) {
     location,
     status: s,
   }));
+  return { items, page, pageSize, total };
+}
+
+// F-11: locations for the catalog's Location filter.
+export async function listLocations() {
+  return prisma.location.findMany({ select: { id: true, code: true, name: true }, orderBy: { code: 'asc' } });
 }
 
 export async function getCatalogItem(id: number) {

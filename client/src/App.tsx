@@ -1,21 +1,28 @@
-import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { homePathFor, useAuth } from './auth/AuthContext';
 import ProtectedRoute from './auth/ProtectedRoute';
 import ForbiddenPage from './pages/ForbiddenPage';
 import LoginPage from './pages/LoginPage';
 import CatalogPage from './pages/CatalogPage';
 import CustodianRequestsPage from './pages/CustodianRequestsPage';
+import CustodianLoansPage from './pages/CustodianLoansPage';
+import InventoryPage from './pages/InventoryPage';
 import MyBorrowingPage from './pages/MyBorrowingPage';
 import RequestPage from './pages/RequestPage';
 import ReleaseFooter from './components/ReleaseFooter';
 
 // Role-aware navigation (F-02): borrowers see Catalog and My Borrowing, custodians see Requests.
-function NavLinks() {
+function NavLinks({ onNavigate }: { onNavigate: () => void }) {
   const { user } = useAuth();
   if (!user) return null;
   const links =
     user.role === 'CUSTODIAN'
-      ? [{ to: '/custodian/requests', label: 'Requests' }]
+      ? [
+          { to: '/custodian/requests', label: 'Requests' },
+          { to: '/custodian/loans', label: 'Loans' }, // F-07
+          { to: '/custodian/inventory', label: 'Inventory' }, // F-10
+        ]
       : [
           { to: '/catalog', label: 'Catalog' },
           { to: '/my', label: 'My Borrowing' },
@@ -24,7 +31,7 @@ function NavLinks() {
     <ul className="navbar-nav me-auto">
       {links.map((l) => (
         <li className="nav-item" key={l.to}>
-          <NavLink className="nav-link" to={l.to}>
+          <NavLink className="nav-link" to={l.to} onClick={onNavigate}>
             {l.label}
           </NavLink>
         </li>
@@ -33,24 +40,45 @@ function NavLinks() {
   );
 }
 
+// SYS-03 (NFR-08): below 768 px the links, the user name and Sign out fold into a Menu button.
 function Header() {
   const { user, signOut } = useAuth();
+  const [open, setOpen] = useState(false);
+  const location = useLocation();
+  useEffect(() => setOpen(false), [location.pathname]);
   return (
-    <nav className="navbar navbar-expand bg-primary" data-bs-theme="dark">
+    <nav className="navbar navbar-expand-md app-navbar" data-bs-theme="dark">
       <div className="container">
-        <Link className="navbar-brand fw-bold" to={user ? homePathFor(user.role) : '/login'}>
+        <Link className="navbar-brand fw-bold d-flex align-items-center gap-2" to={user ? homePathFor(user.role) : '/login'}>
+          <span className="brand-mark" aria-hidden="true">
+            L
+          </span>
           LendLab
         </Link>
-        <NavLinks />
         {user && (
-          <div className="d-flex align-items-center gap-2 text-white">
-            <span>{user.name}</span>
-            <span className="badge text-bg-light">{user.role === 'CUSTODIAN' ? 'Custodian' : 'Borrower'}</span>
-            <button type="button" className="btn btn-outline-light btn-sm" onClick={() => void signOut()}>
-              Sign out
-            </button>
-          </div>
+          <button
+            type="button"
+            className="navbar-toggler"
+            aria-controls="main-nav"
+            aria-expanded={open}
+            aria-label="Menu"
+            onClick={() => setOpen((o) => !o)}
+          >
+            <span className="navbar-toggler-icon" />
+          </button>
         )}
+        <div id="main-nav" className={`collapse navbar-collapse${open ? ' show' : ''}`}>
+          <NavLinks onNavigate={() => setOpen(false)} />
+          {user && (
+            <div className="d-flex flex-wrap align-items-center gap-2 text-white py-2 py-md-0">
+              <span className="user-name">{user.name}</span>
+              <span className="badge text-bg-light">{user.role === 'CUSTODIAN' ? 'Custodian' : 'Borrower'}</span>
+              <button type="button" className="btn btn-outline-light btn-sm" onClick={() => void signOut()}>
+                Sign out
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </nav>
   );
@@ -61,7 +89,7 @@ export default function App() {
   return (
     <>
       <Header />
-      <main className="container py-4">
+      <main className="container py-4 app-main">
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route
@@ -97,6 +125,22 @@ export default function App() {
             element={
               <ProtectedRoute roles={['CUSTODIAN']}>
                 <CustodianRequestsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/custodian/loans"
+            element={
+              <ProtectedRoute roles={['CUSTODIAN']}>
+                <CustodianLoansPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/custodian/inventory"
+            element={
+              <ProtectedRoute roles={['CUSTODIAN']}>
+                <InventoryPage />
               </ProtectedRoute>
             }
           />

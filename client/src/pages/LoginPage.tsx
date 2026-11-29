@@ -41,8 +41,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto" style={{ maxWidth: 420 }}>
-      <h1 className="h3 mb-3">Sign in</h1>
+    <div className="mx-auto login-card card" style={{ maxWidth: 420 }}>
+      <div className="card-body p-4">
+      <p className="text-uppercase small fw-semibold text-primary mb-1">CPE equipment lending</p>
+      <h1 className="h3 mb-1">Sign in</h1>
+      <p className="text-secondary small mb-3">Use your LendLab account to request or manage lab equipment.</p>
       {alert && (
         <div className="alert alert-danger" role="alert">
           {alert}
@@ -81,6 +84,7 @@ export default function LoginPage() {
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
+      </div>
     </div>
   );
 }
