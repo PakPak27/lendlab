@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ApiError, apiFetch } from '../api/client';
+import { fetchCategories } from '../api/items';
 
 // F-10 Inventory management (/custodian/inventory): items in the custodian's locations, add, edit,
 // and status changes Available <-> Maintenance, either -> Retired (FR-13, FR-14, BR-13).
@@ -65,10 +66,10 @@ export default function InventoryPage() {
     try {
       const [inv, cats] = await Promise.all([
         apiFetch<{ items: InventoryItem[] }>('/api/custodian/items'),
-        apiFetch<{ categories: Ref[] }>('/api/categories'),
+        fetchCategories(),
       ]);
       setItems(inv.items);
-      setCategories(cats.categories ?? []);
+      setCategories(cats);
     } catch (err) {
       setItems(null);
       setLoadError(err instanceof ApiError ? err.message : 'Cannot reach the server. Try again.');

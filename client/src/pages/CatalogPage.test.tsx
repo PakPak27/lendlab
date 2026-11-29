@@ -141,7 +141,8 @@ describe('catalog search and filters (F-11)', () => {
     return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input);
       if (url.includes('/api/auth/me')) return json(200, { user: borrower });
-      if (url.endsWith('/api/categories')) return json(200, { categories: [{ id: 1, name: 'Camera' }, { id: 2, name: 'Laptop' }] });
+      // Plain array, as the real API returns it (F-03 contract; #77).
+      if (url.endsWith('/api/categories')) return json(200, [{ id: 1, name: 'Camera' }, { id: 2, name: 'Laptop' }]);
       if (url.endsWith('/api/locations')) return json(200, { locations: [hwLab, media] });
       if (url.includes('/api/items')) {
         const q = new URL(url, 'http://x').searchParams;

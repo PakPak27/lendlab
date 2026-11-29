@@ -45,15 +45,26 @@ export async function fetchCatalog(filters: CatalogFilters = {}): Promise<Catalo
   return { items: res.items, page: res.page ?? 1, pageSize: res.pageSize ?? res.items.length, total: res.total ?? res.items.length };
 }
 
+// GET /api/categories returns a plain array [{ id, name }] (F-03 contract, AC-03-04). #77: one reader for every page.
+export interface CategoryRef {
+  id: number;
+  name: string;
+}
+export async function fetchCategories(): Promise<CategoryRef[]> {
+  const res = await apiFetch<unknown>('/api/categories');
+  if (!Array.isArray(res)) throw new Error('Unexpected response from the server.');
+  return res as CategoryRef[];
+}
+
 // GET /api/locations and GET /api/categories (F-11 filter options). Failures leave the selects empty.
 export async function fetchFilterOptions() {
   const [locs, cats] = await Promise.allSettled([
     apiFetch<{ locations: Array<{ id: number; code: string; name: string }> }>('/api/locations'),
-    apiFetch<{ categories: Array<{ id: number; name: string }> }>('/api/categories'),
+    fetchCategories(),
   ]);
   return {
     locations: locs.status === 'fulfilled' ? locs.value?.locations ?? [] : [],
-    categories: cats.status === 'fulfilled' ? cats.value?.categories ?? [] : [],
+    categories: cats.status === 'fulfilled' ? cats.value : [],
   };
 }
 
