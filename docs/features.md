@@ -7,6 +7,7 @@ Version v0.1 — 2026-11-05. Requirement IDs refer to [srs.md](srs.md).
 | Version | Date | Change |
 |---|---|---|
 | v0.1 | 2026-11-05 | First complete inventory for the product baseline |
+| v0.2 | 2026-11-28 | Deliverable 2: status column (§ Status) |
 
 ## Product features
 
@@ -33,3 +34,17 @@ Version v0.1 — 2026-11-05. Requirement IDs refer to [srs.md](srs.md).
 | SYS-01 | Platform Foundation | Project structure, Prisma schema, migrations, seed, environment configuration, health/ready endpoints, standard JSON error handling, test setup. | NFR-06 (local), NFR-09, NFR-11 | 1 |
 | SYS-02 | Container and Cloud Delivery | Dockerfile, CI on pull requests, deployment to Cloud Run with Cloud SQL, release pipeline from `main`. | NFR-06 (cloud), NFR-09, NFR-12 | Lab 5 (between Sprints 1 and 2) |
 | SYS-03 | UI Quality Hardening | Responsive layout checks, keyboard and contrast checks across all pages. | NFR-08, NFR-10 | 2 (responsive) / 3 (accessibility) |
+
+## Status at Deliverable 2 (2026-11-28)
+
+| ID | Status | Contract | Issue / PR |
+|---|---|---|---|
+| F-01…F-05 | Accepted (Sprint 1, UAT in Lab 6) | `sprints/sprint-1/` | #1–#9 |
+| F-06 | Tested, merged to staging | `sprints/sprint-2/F-06-reject-cancel.md` | #60 / PR #67 |
+| F-07 | Tested, merged to staging | `sprints/sprint-2/F-07-returns.md` | #61 / PR #68 |
+| F-08 | Tested, merged to staging | `sprints/sprint-2/F-08-overdue.md` | #62 / PR #69 |
+| F-09 | Tested, merged to staging | `sprints/sprint-2/F-09-borrowing-limit.md` | #63 / PR #70 |
+| F-10 | Tested, merged to staging | `sprints/sprint-2/F-10-inventory.md` | #64 / PR #71 |
+| SYS-03 (responsive) | Tested (local E2E) | `sprints/sprint-2/SYS-03-responsive.md` | #65 / PR #73 |
+| F-11 | Tested (Sprint 3 workflow; NFR-07 timing planned) | `sprints/sprint-3/F-11-search-filter.md` | #66 / PR #72 |
+| F-12, F-13, SYS-03 (accessibility) | Planned (contracts written) | `sprints/sprint-3/` | — |

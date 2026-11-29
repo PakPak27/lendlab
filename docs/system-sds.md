@@ -8,6 +8,7 @@ Version v0.2 — 2026-11-26 (CHG-01). Implements the baseline in [srs.md](srs.md
 |---|---|---|
 | v0.1 | 2026-11-05 | First baseline: architecture, data model, UI/API conventions, role matrix, auth, configuration, deployment plan |
 | v0.2 | 2026-11-26 | CHG-01 (Issue #50): `Category.maxLoanDays` added to the data model; BR-04 note on `BorrowRequest` |
+| v0.3 | 2026-11-28 | Deliverable 2: Sprint 2 and F-11 endpoints and error codes; role matrix rows marked implemented; no data model change |
 
 ---
 
@@ -166,7 +167,7 @@ The seed (`npm run db:seed`) is idempotent (upserts by unique keys) and creates:
 | Success codes | `200` read, `201` created, `204` no content (logout). |
 | Error codes | `400` validation, `401` not signed in / invalid credentials, `403` wrong role, `404` not found **or not yours / not your location**, `409` business-rule conflict, `500` unexpected. |
 | Error shape | `{ "error": { "code": "ITEM_NOT_AVAILABLE", "message": "This item is not available to request.", "details": [ { "field": "requestedDays", "message": "..." } ] } }` — `details` only for `400`. Stack traces are logged on the server, never returned. |
-| Error codes used | `VALIDATION_ERROR`, `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `ITEM_NOT_FOUND`, `ITEM_NOT_AVAILABLE`, `REQUEST_NOT_PENDING`, `INTERNAL_ERROR` |
+| Error codes used | `VALIDATION_ERROR`, `INVALID_CREDENTIALS`, `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `ITEM_NOT_FOUND`, `ITEM_NOT_AVAILABLE`, `REQUEST_NOT_PENDING`, `INTERNAL_ERROR`; Sprint 2: `LOAN_NOT_ACTIVE`, `ITEM_NOT_ON_LOAN` (F-07), `OVERDUE_LOAN` (F-08), `BORROWING_LIMIT` (F-09), `ASSET_TAG_TAKEN`, `ITEM_IN_USE`, `ITEM_RETIRED`, `INVALID_STATUS_CHANGE` (F-10) |
 | Public endpoints | `GET /api/health`, `GET /api/ready`, `GET /api/categories`, `POST /api/auth/login`. Everything else requires a session. |
 
 Sprint 1 endpoint list (details in the feature contracts):
@@ -183,6 +184,12 @@ Sprint 1 endpoint list (details in the feature contracts):
 | `GET /api/custodian/requests` | Custodian (own locations) | F-05 |
 | `POST /api/custodian/requests/:id/checkout` | Custodian (own locations) | F-05 |
 | `GET /api/health`, `GET /api/ready` | Public | SYS-01 |
+| `POST /api/custodian/requests/:id/reject` | Custodian (own locations) | F-06 |
+| `POST /api/requests/:id/cancel` | Borrower (own only) | F-06 |
+| `GET /api/custodian/loans`, `POST /api/custodian/loans/:id/return` | Custodian (own locations) | F-07 (F-08 adds `isOverdue`) |
+| `GET /api/custodian/items`, `POST /api/custodian/items`, `PATCH /api/custodian/items/:id`, `POST /api/custodian/items/:id/status` | Custodian (own locations) | F-10 |
+| `GET /api/items?q=&categoryId=&locationId=&status=&page=&pageSize=` | Borrower, Custodian | F-11 |
+| `GET /api/locations` | Signed in | F-11 |
 
 ## 5. Roles and permissions
 
@@ -196,10 +203,10 @@ Sprint 1 endpoint list (details in the feature contracts):
 | View requests and loans | ❌ 401 | ✅ own only (others → 404) | ✅ own locations only (others → 404) | Owner / location |
 | View pending request queue | ❌ 401 | ❌ 403 | ✅ | Own locations |
 | Check out request | ❌ 401 | ❌ 403 | ✅ | Own locations |
-| Cancel own pending request (S2) | ❌ 401 | ✅ own only | ❌ 403 | Owner |
-| Reject request, record return (S2) | ❌ 401 | ❌ 403 | ✅ | Own locations |
-| Add/edit items, change item status (S2) | ❌ 401 | ❌ 403 | ✅ | Own locations |
-| Reports and item history (S3) | ❌ 401 | ❌ 403 | ✅ | Own locations |
+| Cancel own pending request (S2, implemented) | ❌ 401 | ✅ own only | ❌ 403 | Owner |
+| Reject request, record return (S2, implemented) | ❌ 401 | ❌ 403 | ✅ | Own locations |
+| Add/edit items, change item status (S2, implemented) | ❌ 401 | ❌ 403 | ✅ | Own locations |
+| Reports and item history (S3, planned) | ❌ 401 | ❌ 403 | ✅ | Own locations |
 
 Enforcement order in every protected route: `authenticate` (401) → `requireRole(...)` (403) → service-layer ownership/location check (404) → business rule (409).
 

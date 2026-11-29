@@ -14,6 +14,7 @@
 |---|---|---|---|
 | v0.1 | 2026-11-05 | Both members | First baseline: context, actors, FR/BR/NFR, decisions |
 | v0.2 | 2026-11-26 | Punyawat (review: Chanaphath) | CHG-01 (Issue #50, Lab 7): BR-04 changed from one 1–14 day limit to a maximum loan length per item category; D-07 updated, D-09 added. |
+| v0.3 | 2026-11-28 | Punyawat (review: Chanaphath) | Deliverable 2 review: no requirement text changed. Sprint 2 decisions recorded in the Sprint 2 contracts (409 for BR-08/BR-12 refusals; RETIRED is final; overdue computed when read). Status per requirement: [traceability.md](traceability.md) §6. |
 
 ---
 
