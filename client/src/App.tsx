@@ -8,6 +8,7 @@ import CatalogPage from './pages/CatalogPage';
 import CustodianRequestsPage from './pages/CustodianRequestsPage';
 import CustodianLoansPage from './pages/CustodianLoansPage';
 import InventoryPage from './pages/InventoryPage';
+import ItemHistoryPage from './pages/ItemHistoryPage';
 import MyBorrowingPage from './pages/MyBorrowingPage';
 import RequestPage from './pages/RequestPage';
 import ReleaseFooter from './components/ReleaseFooter';
@@ -141,6 +142,14 @@ export default function App() {
             element={
               <ProtectedRoute roles={['CUSTODIAN']}>
                 <InventoryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/custodian/items/:id/history"
+            element={
+              <ProtectedRoute roles={['CUSTODIAN']}>
+                <ItemHistoryPage />
               </ProtectedRoute>
             }
           />

@@ -1,6 +1,7 @@
 // F-10 (Sprint 2), TEST-10-09 / AC-10-08: inventory list, add item with server errors, status change.
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import InventoryPage from './InventoryPage';
 
@@ -30,6 +31,17 @@ function mockApi(handlers: { create?: Handler; status?: Handler } = {}) {
 const posts = (spy: { mock: { calls: Array<[unknown, unknown?]> } }) =>
   spy.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === 'POST');
 
+// F-13: rows link to the item history page, so the page renders inside a router.
+const renderPage = () =>
+  render(
+    <MemoryRouter initialEntries={['/custodian/inventory']}>
+      <Routes>
+        <Route path="/custodian/inventory" element={<InventoryPage />} />
+        <Route path="/custodian/items/:id/history" element={<p>History page</p>} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
 beforeEach(() => sessionStorage.setItem('lendlab.token', 'tok'));
 afterEach(() => {
   vi.restoreAllMocks();
@@ -39,7 +51,7 @@ afterEach(() => {
 describe('InventoryPage (F-10)', () => {
   it('lists every item with its status and only the allowed status buttons', async () => {
     mockApi();
-    render(<InventoryPage />);
+    renderPage();
 
     const table = await screen.findByRole('table');
     const row = (tag: string) => within(within(table).getByText(tag).closest('tr') as HTMLElement);
@@ -61,7 +73,7 @@ describe('InventoryPage (F-10)', () => {
       },
     });
     const user = userEvent.setup();
-    render(<InventoryPage />);
+    renderPage();
     await screen.findByRole('table');
 
     await user.click(screen.getByRole('button', { name: 'Add item' }));
@@ -91,7 +103,7 @@ describe('InventoryPage (F-10)', () => {
   it('blocks an invalid asset tag in the form without calling the API', async () => {
     const spy = mockApi({ create: () => json(201, {}) });
     const user = userEvent.setup();
-    render(<InventoryPage />);
+    renderPage();
     await screen.findByRole('table');
 
     await user.click(screen.getByRole('button', { name: 'Add item' }));
@@ -107,7 +119,7 @@ describe('InventoryPage (F-10)', () => {
   it('sets an item to Maintenance and shows a toast', async () => {
     const spy = mockApi({ status: () => json(200, { item: { ...items[0], status: 'MAINTENANCE' } }) });
     const user = userEvent.setup();
-    render(<InventoryPage />);
+    renderPage();
     const table = await screen.findByRole('table');
 
     await user.click(within(within(table).getByText('LAP-001').closest('tr') as HTMLElement).getByRole('button', { name: 'Set to Maintenance' }));
@@ -116,5 +128,18 @@ describe('InventoryPage (F-10)', () => {
     const sent = posts(spy);
     expect(String(sent[0][0])).toContain('/api/custodian/items/1/status');
     expect(JSON.parse(String((sent[0][1] as RequestInit).body))).toEqual({ status: 'MAINTENANCE' });
+  });
+
+  // F-13 TEST-13-04 / AC-13-04: History is on every row, Retired included, and opens the item's history page.
+  it('opens the item history from the History link on a row', async () => {
+    mockApi();
+    const user = userEvent.setup();
+    renderPage();
+
+    const table = await screen.findByRole('table');
+    const row = (tag: string) => within(within(table).getByText(tag).closest('tr') as HTMLElement);
+    expect(row('LAP-009').getByRole('link', { name: 'History' })).toHaveAttribute('href', '/custodian/items/9/history');
+    await user.click(row('LAP-001').getByRole('link', { name: 'History' }));
+    expect(await screen.findByText('History page')).toBeInTheDocument();
   });
 });

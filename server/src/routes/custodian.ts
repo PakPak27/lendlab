@@ -6,6 +6,7 @@ import { checkoutRequest, listPendingRequests, rejectRequest } from '../services
 import { listActiveLoans, returnLoan } from '../services/loanService.js';
 import { createItemSchema, itemStatusSchema, updateItemSchema } from '../schemas/inventorySchemas.js';
 import { changeItemStatus, createItem, listInventory, updateItem } from '../services/inventoryService.js';
+import { itemHistory } from '../services/historyService.js';
 
 // Mounted under /api/custodian, which app.ts already protects with authenticate + requireRole('CUSTODIAN') (F-02).
 export const custodianRouter = Router();
@@ -91,6 +92,16 @@ const itemIdParams = z.object({
 custodianRouter.get('/items', async (req, res, next) => {
   try {
     res.json(await listInventory(req.user!));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// F-13: read-only history of one item in the custodian's locations (FR-18, BR-05).
+custodianRouter.get('/items/:id/history', validate(itemIdParams, 'params'), async (req, res, next) => {
+  try {
+    const { id } = req.params as unknown as z.infer<typeof itemIdParams>;
+    res.json(await itemHistory(req.user!, id));
   } catch (err) {
     next(err);
   }
