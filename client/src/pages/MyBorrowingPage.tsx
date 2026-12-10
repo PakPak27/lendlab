@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
-import { cancelBorrowRequest, fetchMyRequests, type BorrowRequest } from '../api/requests';
+import { cancelBorrowRequest, fetchMyRequests, type BorrowRequest, type RequestStatus } from '../api/requests';
 import { formatDateTime } from '../lib/format';
 
 // F-04 My Borrowing (/my): the signed-in borrower's own requests and loans (FR-06, BR-06).
@@ -11,8 +11,8 @@ type State =
   | { kind: 'error'; message: string }
   | { kind: 'loaded'; requests: BorrowRequest[] };
 
-// Status text shown to the borrower (contract section 6).
-export function borrowingStatus(r: BorrowRequest): { label: string; className: string } {
+// Status text shown to the borrower (contract section 6); F-13 reuses it for the item history.
+export function borrowingStatus(r: { status: RequestStatus; loan: { status: 'ACTIVE' | 'RETURNED' } | null }): { label: string; className: string } {
   if (r.status === 'PENDING') return { label: 'Pending', className: 'text-bg-warning' };
   if (r.status === 'FULFILLED' && r.loan?.status === 'ACTIVE') return { label: 'On loan', className: 'text-bg-primary' };
   if (r.status === 'FULFILLED' && r.loan?.status === 'RETURNED') return { label: 'Returned', className: 'text-bg-secondary' };

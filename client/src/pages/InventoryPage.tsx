@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { ApiError, apiFetch } from '../api/client';
 import { fetchCategories } from '../api/items';
 
 // F-10 Inventory management (/custodian/inventory): items in the custodian's locations, add, edit,
 // and status changes Available <-> Maintenance, either -> Retired (FR-13, FR-14, BR-13).
 
-type InvStatus = 'AVAILABLE' | 'RESERVED' | 'ON_LOAN' | 'MAINTENANCE' | 'RETIRED';
+export type InvStatus = 'AVAILABLE' | 'RESERVED' | 'ON_LOAN' | 'MAINTENANCE' | 'RETIRED';
 interface Ref {
   id: number;
   name: string;
@@ -23,7 +24,7 @@ export interface InventoryItem {
   location: Loc;
 }
 
-const STATUS: Record<InvStatus, { label: string; className: string }> = {
+export const STATUS: Record<InvStatus, { label: string; className: string }> = {
   AVAILABLE: { label: 'Available', className: 'text-bg-success' },
   RESERVED: { label: 'Reserved', className: 'text-bg-warning' },
   ON_LOAN: { label: 'On Loan', className: 'text-bg-primary' },
@@ -339,6 +340,10 @@ export default function InventoryPage() {
                   </td>
                   <td className="text-end">
                     <div className="d-flex flex-wrap gap-2 justify-content-end">
+                      {/* F-13: every item has a history, Retired included. */}
+                      <Link to={`/custodian/items/${i.id}/history`} className="btn btn-outline-primary btn-sm">
+                        History
+                      </Link>
                       {i.status !== 'RETIRED' && (
                         <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => openEdit(i)}>
                           Edit
