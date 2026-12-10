@@ -69,10 +69,9 @@ export async function createRequest(user: AuthUser, input: CreateRequestInput) {
       // F-09 BR-08: at most 3 open commitments. Lock the borrower's row first, so two requests from the
       // same borrower are counted one after the other (NFR-05) and cannot both pass at 2.
       await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${user.id} FOR UPDATE`;
-      const [pending, active] = await Promise.all([
-        tx.borrowRequest.count({ where: { borrowerId: user.id, status: 'PENDING' } }),
-        tx.loan.count({ where: { borrowerId: user.id, status: 'ACTIVE' } }),
-      ]);
+      // TD-2: sequential on purpose; the transaction has one connection, so the counts run one after the other.
+      const pending = await tx.borrowRequest.count({ where: { borrowerId: user.id, status: 'PENDING' } });
+      const active = await tx.loan.count({ where: { borrowerId: user.id, status: 'ACTIVE' } });
       if (limitReached(pending + active)) throw borrowingLimit();
 
       const reserved = await tx.item.updateMany({
