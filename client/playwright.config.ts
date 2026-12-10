@@ -4,6 +4,8 @@ import { defineConfig, devices } from '@playwright/test';
 //   Terminal 1: npm run dev:server     (from the repo root)
 //   Terminal 2: npm run dev:client     (from the repo root)
 //   Terminal 3: npm run test:e2e -w client
+// CI runs them in the `e2e` job of .github/workflows/ci-docker.yml (TD-1), against the production
+// build served by the server on port 3000 (E2E_BASE_URL).
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
