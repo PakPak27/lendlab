@@ -94,6 +94,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run test:api --workspace server
 
+      # NFR-07 (TEST-11-07): catalog p95 < 500 ms with 200 items; the timings are printed in the log.
+      - name: Test server (performance, NFR-07)
+        if: ${{ !cancelled() }}
+        run: npm run test:perf --workspace server
+
       - name: Test client (components)
         if: ${{ !cancelled() }}
         run: npm run test --workspace client
