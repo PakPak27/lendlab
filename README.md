@@ -79,6 +79,8 @@ Use two terminals:
 
 The API tests empty and re-seed `lendlab_test` before each test file. They refuse to run against a database whose name does not end in `_test`.
 
+The catalog API responses are defined once in `server/src/contracts/catalog.ts`. The client imports that file as `@contracts/catalog` for its API readers and test mocks, and `server/tests/api/contracts.test.ts` checks that the real responses match it. If you change one of those responses, update the contract and its sample too (TD-3, #87).
+
 ### End-to-end tests (Playwright)
 
 The E2E specs sign in through the real UI, so they need both servers running (`npm run dev:server`, `npm run dev:client`) against a **freshly migrated and seeded** database, and two environment variables:

@@ -9,6 +9,7 @@ Version v0.1 — 2026-11-28. Sprint goal: finish the remaining features and hard
 | F-13 Item Loan History | [F-13-item-history.md](F-13-item-history.md) | FR-18 | Tested, merged to staging (#80 / PR #81) |
 | SYS-03 accessibility part | §1 below | NFR-10 | Planned |
 | NFR-07 catalog performance | F-11 TEST-11-07 | NFR-07 | Tested: `npm run test:perf`, p95 7.6 ms locally (#83) |
+| TD-3 shared API contract (root cause of #77) | `server/src/contracts/catalog.ts` | F-03, F-11 | Tested: `server/tests/api/contracts.test.ts` checks the real responses of `/api/categories`, `/api/locations`, `/api/items` and `/api/items/:id` against the contract samples; the client readers and page mocks use the same types (#87) |
 
 ### Version history
 
