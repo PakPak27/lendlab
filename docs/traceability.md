@@ -100,7 +100,7 @@ Status words: **Planned** (contract and tests specified, not implemented), **Imp
 | FR-12, BR-11, BR-12 | F-08 | 2 | `overdue.test.ts` (unit + API), `MyBorrowingPage.test.tsx`, `RequestPage.test.tsx` | Tested | PR #69 CI 46138578909 pass |
 | BR-08 | F-09 | 2 | `borrowingLimit.test.ts` (unit + API), `MyBorrowingPage.test.tsx`, `RequestPage.test.tsx` | Tested | PR #70 CI 46138977559 pass |
 | FR-13, FR-14, BR-13, BR-05 | F-10 | 2 | `itemStatus.test.ts` (unit), `inventory.test.ts` (API), `InventoryPage.test.tsx` | Tested | PR #71 CI 46139536222 pass |
-| NFR-08 | SYS-03 | 2 | `client/e2e/responsive.spec.ts` (Playwright, 17 checks) | Checked (local E2E; not in CI) | 17/17 on the dev servers, commit `7390a49` |
+| NFR-08 | SYS-03 | 2 | `client/e2e/responsive.spec.ts` (Playwright, 17 checks) | Tested (E2E in CI, `e2e` job, #85) | 17/17 on the dev servers, commit `7390a49` |
 | FR-15 | F-11 | 3 | `search.test.ts` (API), `CatalogPage.test.tsx` | Tested | PR #72 CI 46140036141 pass |
 | NFR-07 | F-11 | 3 | `server/tests/perf/catalog.perf.ts` (`npm run test:perf`, 200 items, 200 GETs over HTTP) | Tested (local + CI step) | Local 10 Dec: p95 7.6 ms, max 15.4 ms (limit 500 ms); issue #83 |
 | FR-16, FR-17 | F-12 | 3 | `reports.test.ts`, `reportRange.test.ts`, `ReportsPage.test.tsx` | Planned | — |
@@ -108,4 +108,4 @@ Status words: **Planned** (contract and tests specified, not implemented), **Imp
 | NFR-10 | SYS-03 | 3 | `client/e2e/a11y.spec.ts` (keyboard, labels, axe) | Planned | — |
 | NFR-06, NFR-09, NFR-12 | SYS-01, SYS-02 | 1 / Lab 5 | Post-deploy checks, pipeline, `.env.example` review | Checked (manual + pipeline) | Lab 5 evidence (C-03, C-05); a re-check is planned after the Deliverable 2 release is deployed |
 
-**Coverage gaps at this checkpoint:** F-12 and NFR-10 are planned (Sprint 3, target 13 December). E2E tests (Sprint 1 journey and SYS-03) run locally, not in CI.
+**Coverage gaps at this checkpoint:** F-12 and NFR-10 are planned (Sprint 3, target 13 December). E2E tests (Sprint 1 journey, SYS-03 and the rest of `client/e2e`) run in CI in the `e2e` job (TD-1, #85).
