@@ -1,15 +1,19 @@
+import type {
+  CatalogItemDetail,
+  CatalogItemDetailResponse,
+  CatalogListResponse,
+  CatalogStatus,
+  CategoriesResponse,
+  CategoryRef,
+  LocationsResponse,
+} from '@contracts/catalog';
 import { apiFetch } from './client';
 
-export type ItemStatus = 'AVAILABLE' | 'RESERVED' | 'ON_LOAN' | 'MAINTENANCE';
-
-export interface CatalogItem {
-  id: number;
-  assetTag: string;
-  name: string;
-  category: { id: number; name: string; maxLoanDays?: number };
-  location: { id: number; code: string; name: string };
-  status: ItemStatus;
-}
+// TD-3 (#87): the response types come from the contract shared with the server
+// (server/src/contracts/catalog.ts). The server test checks the real API against it.
+export type { CatalogItem, CatalogItemDetail, CategoryRef, LocationRef } from '@contracts/catalog';
+export type ItemStatus = CatalogStatus;
+export type CatalogPage = CatalogListResponse;
 
 // GET /api/items (F-03, F-11). Empty filters are left out, so "no filters" is plain /api/items.
 export interface CatalogFilters {
@@ -18,12 +22,6 @@ export interface CatalogFilters {
   categoryId?: string;
   locationId?: string;
   page?: number;
-}
-export interface CatalogPage {
-  items: CatalogItem[];
-  page: number;
-  pageSize: number;
-  total: number;
 }
 
 export function catalogQuery(f: CatalogFilters): string {
@@ -46,20 +44,16 @@ export async function fetchCatalog(filters: CatalogFilters = {}): Promise<Catalo
 }
 
 // GET /api/categories returns a plain array [{ id, name }] (F-03 contract, AC-03-04). #77: one reader for every page.
-export interface CategoryRef {
-  id: number;
-  name: string;
-}
 export async function fetchCategories(): Promise<CategoryRef[]> {
   const res = await apiFetch<unknown>('/api/categories');
   if (!Array.isArray(res)) throw new Error('Unexpected response from the server.');
-  return res as CategoryRef[];
+  return res as CategoriesResponse;
 }
 
 // GET /api/locations and GET /api/categories (F-11 filter options). Failures leave the selects empty.
 export async function fetchFilterOptions() {
   const [locs, cats] = await Promise.allSettled([
-    apiFetch<{ locations: Array<{ id: number; code: string; name: string }> }>('/api/locations'),
+    apiFetch<LocationsResponse>('/api/locations'),
     fetchCategories(),
   ]);
   return {
@@ -68,13 +62,9 @@ export async function fetchFilterOptions() {
   };
 }
 
-export interface CatalogItemDetail extends CatalogItem {
-  description: string | null;
-}
-
 // GET /api/items/:id (F-03). Throws ApiError 404 ITEM_NOT_FOUND for unknown or retired items.
 export async function fetchItem(id: number): Promise<CatalogItemDetail> {
-  const res = await apiFetch<{ item: CatalogItemDetail }>(`/api/items/${id}`);
+  const res = await apiFetch<Partial<CatalogItemDetailResponse>>(`/api/items/${id}`);
   if (!res || !res.item) {
     throw new Error('Unexpected response from the server.');
   }

@@ -4,9 +4,10 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import InventoryPage from './InventoryPage';
+import type { CategoriesResponse, CategoryRef } from '@contracts/catalog';
 
 const hw = { id: 1, code: 'HW-LAB', name: 'CPE Hardware Lab' };
-const laptop = { id: 2, name: 'Laptop' };
+const laptop: CategoryRef = { id: 2, name: 'Laptop' };
 const items = [
   { id: 1, assetTag: 'LAP-001', name: 'Dell Latitude 5440', description: null, status: 'AVAILABLE', category: laptop, location: hw },
   { id: 6, assetTag: 'ARD-003', name: 'ESP32 DevKit Set', description: null, status: 'MAINTENANCE', category: { id: 3, name: 'Microcontroller Kit' }, location: hw },
@@ -21,7 +22,7 @@ function mockApi(handlers: { create?: Handler; status?: Handler } = {}) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input);
     // GET /api/categories returns a plain array (F-03 contract, AC-03-04). #77: the old mock used { categories }, which hid the defect.
-    if (url.endsWith('/api/categories')) return json(200, [laptop, { id: 3, name: 'Microcontroller Kit' }]);
+    if (url.endsWith('/api/categories')) return json(200, [laptop, { id: 3, name: 'Microcontroller Kit' }] satisfies CategoriesResponse); // TD-3 shared contract
     if (url.endsWith('/api/custodian/items') && init?.method === 'POST') return handlers.create!(init);
     if (/\/api\/custodian\/items\/\d+\/status$/.test(url)) return handlers.status!(init);
     if (url.endsWith('/api/custodian/items')) return json(200, { items });

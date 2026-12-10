@@ -6,9 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { AuthProvider } from '../auth/AuthContext';
 import { validateRequestForm } from './RequestPage';
+import type { CatalogItemDetail, CatalogItemDetailResponse } from '@contracts/catalog';
 
 const borrower = { id: 3, email: 'borrower1@lendlab.test', name: 'Borrower One', role: 'BORROWER', locationIds: [] };
-const lap1 = {
+// TD-3 (#87): typed with the contract shared with the server.
+const lap1: CatalogItemDetail = {
   id: 1,
   assetTag: 'LAP-001',
   name: 'Dell Latitude 5440',
@@ -26,7 +28,7 @@ function mockApi(handlers: { item?: Handler; create?: Handler; mine?: Handler })
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const url = String(input);
     if (url.includes('/api/auth/me')) return json(200, { user: borrower });
-    if (/\/api\/items\/\d+$/.test(url)) return (handlers.item ?? (() => json(200, { item: lap1 })))(init);
+    if (/\/api\/items\/\d+$/.test(url)) return (handlers.item ?? (() => json(200, { item: lap1 } satisfies CatalogItemDetailResponse)))(init);
     if (url.endsWith('/api/requests') && init?.method === 'POST') return handlers.create!(init);
     if (url.endsWith('/api/requests/mine')) return (handlers.mine ?? (() => json(200, { requests: [] })))(init);
     return json(404, { error: { code: 'NOT_FOUND', message: 'Not found' } });
@@ -172,7 +174,7 @@ describe('request form', () => {
   });
 
   it('does not offer the form for an item that is not Available', async () => {
-    mockApi({ item: () => json(200, { item: { ...lap1, status: 'RESERVED' } }) });
+    mockApi({ item: () => json(200, { item: { ...lap1, status: 'RESERVED' } } satisfies CatalogItemDetailResponse) });
     renderAt('/catalog/1/request');
 
     expect(await screen.findByText(/This item is no longer available/)).toBeInTheDocument();
@@ -226,8 +228,8 @@ describe('per-category maximum loan length in the form (CHG-01)', () => {
   });
 
   it('camera form defaults to 3 and blocks 4', async () => {
-    const cam1 = { ...lap1, id: 7, assetTag: 'CAM-001', name: 'Canon EOS M50', category: { id: 1, name: 'Camera', maxLoanDays: 3 } };
-    const spy = mockApi({ item: () => json(200, { item: cam1 }), create: () => json(201, {}) });
+    const cam1: CatalogItemDetail = { ...lap1, id: 7, assetTag: 'CAM-001', name: 'Canon EOS M50', category: { id: 1, name: 'Camera', maxLoanDays: 3 } };
+    const spy = mockApi({ item: () => json(200, { item: cam1 } satisfies CatalogItemDetailResponse), create: () => json(201, {}) });
     renderAt('/catalog/7/request');
     await screen.findByText('CAM-001');
     const user = userEvent.setup();

@@ -5,18 +5,21 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { AuthProvider } from '../auth/AuthContext';
+import type { CatalogItem, CatalogListResponse, CategoriesResponse, LocationRef, LocationsResponse } from '@contracts/catalog';
 
 const borrower = { id: 3, email: 'borrower1@lendlab.test', name: 'Borrower One', role: 'BORROWER', locationIds: [] };
 const custodian = { id: 5, email: 'custodian.hw@lendlab.test', name: 'Hardware Lab Custodian', role: 'CUSTODIAN', locationIds: [1] };
 
-const hwLab = { id: 1, code: 'HW-LAB', name: 'CPE Hardware Lab' };
-const items = [
+const hwLab: LocationRef = { id: 1, code: 'HW-LAB', name: 'CPE Hardware Lab' };
+// TD-3 (#87): mock data is typed with the contract shared with the server, so it cannot drift from the API.
+const items: CatalogItem[] = [
   { id: 1, assetTag: 'LAP-001', name: 'Dell Latitude 5440', category: { id: 2, name: 'Laptop' }, location: hwLab, status: 'AVAILABLE' },
   { id: 6, assetTag: 'ARD-003', name: 'ESP32 DevKit Set', category: { id: 3, name: 'Microcontroller Kit' }, location: hwLab, status: 'MAINTENANCE' },
   { id: 2, assetTag: 'LAP-002', name: 'Dell Latitude 5440', category: { id: 2, name: 'Laptop' }, location: hwLab, status: 'RESERVED' },
 ];
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
+const page = (list: CatalogItem[]): CatalogListResponse => ({ items: list, page: 1, pageSize: 20, total: list.length });
 
 type ItemsReply = () => Response | Promise<Response>;
 
@@ -54,7 +57,7 @@ describe('catalog states (TEST-03-06)', () => {
   });
 
   it('shows the empty message when no item matches', async () => {
-    mockApi(borrower, () => json(200, { items: [] }));
+    mockApi(borrower, () => json(200, page([])));
     renderCatalog();
     expect(await screen.findByText('No items match this filter.')).toBeInTheDocument();
   });
@@ -65,7 +68,7 @@ describe('catalog states (TEST-03-06)', () => {
       calls += 1;
       return calls === 1
         ? json(500, { error: { code: 'INTERNAL_ERROR', message: 'An unexpected error occurred.' } })
-        : json(200, { items });
+        : json(200, page(items));
     });
     renderCatalog();
 
@@ -77,7 +80,7 @@ describe('catalog states (TEST-03-06)', () => {
 
 describe('catalog list for a borrower (AC-03-05)', () => {
   it('shows asset tag, name, category, location and the status as text', async () => {
-    mockApi(borrower, () => json(200, { items }));
+    mockApi(borrower, () => json(200, page(items)));
     renderCatalog();
 
     const row = within(await waitFor(() => rowFor('LAP-001')));
@@ -90,7 +93,7 @@ describe('catalog list for a borrower (AC-03-05)', () => {
   });
 
   it('enables Request only for Available items and links it to the request form', async () => {
-    mockApi(borrower, () => json(200, { items }));
+    mockApi(borrower, () => json(200, page(items)));
     renderCatalog();
     await screen.findByText('LAP-001');
 
@@ -106,7 +109,7 @@ describe('catalog list for a borrower (AC-03-05)', () => {
 
 describe('catalog for a custodian', () => {
   it('shows the items but no Request controls', async () => {
-    mockApi(custodian, () => json(200, { items }));
+    mockApi(custodian, () => json(200, page(items)));
     renderCatalog();
 
     await screen.findByText('LAP-001');
@@ -117,7 +120,7 @@ describe('catalog for a custodian', () => {
 
 describe('status filter (AC-03-02 in the UI)', () => {
   it('reloads with ?status= when a status is chosen, and without it for "All"', async () => {
-    const fetchSpy = mockApi(borrower, () => json(200, { items }));
+    const fetchSpy = mockApi(borrower, () => json(200, page(items)));
     renderCatalog();
     await screen.findByText('LAP-001');
     const user = userEvent.setup();
@@ -134,22 +137,22 @@ describe('status filter (AC-03-02 in the UI)', () => {
 
 // F-11 (Sprint 3), TEST-11-06 / AC-11-06: search box, Category and Location filters, count text, Clear filters.
 describe('catalog search and filters (F-11)', () => {
-  const media = { id: 2, code: 'MEDIA', name: 'CPE Media Room' };
-  const cam = { id: 7, assetTag: 'CAM-001', name: 'Canon EOS M50', category: { id: 1, name: 'Camera' }, location: media, status: 'AVAILABLE' };
+  const media: LocationRef = { id: 2, code: 'MEDIA', name: 'CPE Media Room' };
+  const cam: CatalogItem = { id: 7, assetTag: 'CAM-001', name: 'Canon EOS M50', category: { id: 1, name: 'Camera' }, location: media, status: 'AVAILABLE' };
 
   function mockSearch() {
     return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input);
       if (url.includes('/api/auth/me')) return json(200, { user: borrower });
       // Plain array, as the real API returns it (F-03 contract; #77).
-      if (url.endsWith('/api/categories')) return json(200, [{ id: 1, name: 'Camera' }, { id: 2, name: 'Laptop' }]);
-      if (url.endsWith('/api/locations')) return json(200, { locations: [hwLab, media] });
+      if (url.endsWith('/api/categories')) return json(200, [{ id: 1, name: 'Camera' }, { id: 2, name: 'Laptop' }] satisfies CategoriesResponse);
+      if (url.endsWith('/api/locations')) return json(200, { locations: [hwLab, media] } satisfies LocationsResponse);
       if (url.includes('/api/items')) {
         const q = new URL(url, 'http://x').searchParams;
         let list = [...items, cam];
         if (q.get('q')) list = list.filter((i) => i.name.toLowerCase().includes(q.get('q')!.toLowerCase()));
         if (q.get('locationId')) list = list.filter((i) => String(i.location.id) === q.get('locationId'));
-        return json(200, { items: list, page: 1, pageSize: 20, total: list.length });
+        return json(200, page(list));
       }
       return json(404, { error: { code: 'NOT_FOUND', message: 'Not found' } });
     });

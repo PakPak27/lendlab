@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import type { CatalogItemDetailResponse, CatalogListResponse, LocationsResponse } from '../contracts/catalog.js';
 import { validate } from '../middleware/validate.js';
 import { CATALOG_STATUSES, getCatalogItem, listCatalogItems, listLocations } from '../services/itemService.js';
 
@@ -39,7 +40,8 @@ const idParams = z.object({
 
 itemsRouter.get('/', validate(listQuery, 'query'), async (req, res, next) => {
   try {
-    res.json(await listCatalogItems(req.query as z.infer<typeof listQuery>));
+    // TD-3: every response below must satisfy the shared contract in src/contracts/catalog.ts.
+    res.json((await listCatalogItems(req.query as z.infer<typeof listQuery>)) satisfies CatalogListResponse);
   } catch (err) {
     next(err);
   }
@@ -48,7 +50,7 @@ itemsRouter.get('/', validate(listQuery, 'query'), async (req, res, next) => {
 itemsRouter.get('/:id', validate(idParams, 'params'), async (req, res, next) => {
   try {
     const { id } = req.params as unknown as z.infer<typeof idParams>;
-    res.json({ item: await getCatalogItem(id) });
+    res.json({ item: await getCatalogItem(id) } satisfies CatalogItemDetailResponse);
   } catch (err) {
     next(err);
   }
@@ -59,7 +61,7 @@ export const locationsRouter = Router();
 
 locationsRouter.get('/', async (_req, res, next) => {
   try {
-    res.json({ locations: await listLocations() });
+    res.json({ locations: await listLocations() } satisfies LocationsResponse);
   } catch (err) {
     next(err);
   }
