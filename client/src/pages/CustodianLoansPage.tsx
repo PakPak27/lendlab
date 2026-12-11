@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, apiFetch } from '../api/client';
 import { formatDateTime } from '../lib/format';
+import Dialog from '../components/Dialog';
 
 // F-07 Active loans and returns (/custodian/loans): active loans in the custodian's locations,
 // soonest due first, and recording a return with an optional "needs maintenance" (FR-11, FR-19, BR-10).
@@ -140,8 +141,7 @@ export default function CustodianLoansPage() {
       )}
 
       {returning && (
-        <>
-          <div className="modal d-block" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="return-title">
+        <Dialog labelledBy="return-title" onClose={() => setReturning(null)} busy={busy}>
             <div className="modal-dialog">
               <div className="modal-content">
                 <div className="modal-header">
@@ -176,9 +176,7 @@ export default function CustodianLoansPage() {
                 </div>
               </div>
             </div>
-          </div>
-          <div className="modal-backdrop show" />
-        </>
+        </Dialog>
       )}
     </div>
   );
