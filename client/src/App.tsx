@@ -10,6 +10,7 @@ import CustodianLoansPage from './pages/CustodianLoansPage';
 import InventoryPage from './pages/InventoryPage';
 import ItemHistoryPage from './pages/ItemHistoryPage';
 import MyBorrowingPage from './pages/MyBorrowingPage';
+import ReportsPage from './pages/ReportsPage';
 import RequestPage from './pages/RequestPage';
 import ReleaseFooter from './components/ReleaseFooter';
 
@@ -23,6 +24,7 @@ function NavLinks({ onNavigate }: { onNavigate: () => void }) {
           { to: '/custodian/requests', label: 'Requests' },
           { to: '/custodian/loans', label: 'Loans' }, // F-07
           { to: '/custodian/inventory', label: 'Inventory' }, // F-10
+          { to: '/custodian/reports', label: 'Reports' }, // F-12
         ]
       : [
           { to: '/catalog', label: 'Catalog' },
@@ -150,6 +152,14 @@ export default function App() {
             element={
               <ProtectedRoute roles={['CUSTODIAN']}>
                 <ItemHistoryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/custodian/reports"
+            element={
+              <ProtectedRoute roles={['CUSTODIAN']}>
+                <ReportsPage />
               </ProtectedRoute>
             }
           />

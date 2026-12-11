@@ -7,6 +7,8 @@ import { listActiveLoans, returnLoan } from '../services/loanService.js';
 import { createItemSchema, itemStatusSchema, updateItemSchema } from '../schemas/inventorySchemas.js';
 import { changeItemStatus, createItem, listInventory, updateItem } from '../services/inventoryService.js';
 import { itemHistory } from '../services/historyService.js';
+import { reportRangeError } from '../lib/reportRange.js';
+import { inventoryReport, loanReport } from '../services/reportService.js';
 
 // Mounted under /api/custodian, which app.ts already protects with authenticate + requireRole('CUSTODIAN') (F-02).
 export const custodianRouter = Router();
@@ -102,6 +104,35 @@ custodianRouter.get('/items/:id/history', validate(itemIdParams, 'params'), asyn
   try {
     const { id } = req.params as unknown as z.infer<typeof itemIdParams>;
     res.json(await itemHistory(req.user!, id));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// F-12: inventory and loan reports for the custodian's locations (FR-16, FR-17, BR-05). Read-only.
+custodianRouter.get('/reports/inventory', async (req, res, next) => {
+  try {
+    res.json(await inventoryReport(req.user!));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// FR-17 / AC-12-04: from and to are required real dates (Bangkok days), from <= to, at most 366 days.
+const reportRangeQuery = z
+  .object({
+    from: z.string({ required_error: 'From is required.', invalid_type_error: 'From must be one date.' }),
+    to: z.string({ required_error: 'To is required.', invalid_type_error: 'To must be one date.' }),
+  })
+  .superRefine((q, ctx) => {
+    const problem = reportRangeError(q.from, q.to);
+    if (problem) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [problem.field], message: problem.message });
+  });
+
+custodianRouter.get('/reports/loans', validate(reportRangeQuery, 'query'), async (req, res, next) => {
+  try {
+    const { from, to } = req.query as unknown as z.infer<typeof reportRangeQuery>;
+    res.json(await loanReport(req.user!, from, to));
   } catch (err) {
     next(err);
   }

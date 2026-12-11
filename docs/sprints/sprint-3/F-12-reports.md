@@ -12,6 +12,7 @@
 | Version | Date | Change |
 |---|---|---|
 | v0.1 | 2026-11-28 | Contract written before implementation |
+| v0.2 | 2026-12-12 | Implemented and tested (#89, PR #93): `total` counts every item in the location, Retired included; status set to Tested |
 
 ## 1. Purpose and scope
 
@@ -70,4 +71,4 @@ Custodians, own locations. Borrowers `403`.
 
 ## 10. Definition of Done
 
-Sprint 2 DoD ([../sprint-2/README.md](../sprint-2/README.md)) applies. Status at Deliverable 2: **planned**.
+Sprint 2 DoD ([../sprint-2/README.md](../sprint-2/README.md)) applies. Status at Deliverable 2: **planned**. Status now: **Tested** (PR #93, CI 48831125239: TEST-12-01..06 pass; the page is also in the responsive E2E).
