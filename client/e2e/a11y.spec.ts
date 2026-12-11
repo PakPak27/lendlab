@@ -17,6 +17,7 @@ const PAGES = [
   { role: 'custodian', path: '/custodian/loans', heading: 'Loans' },
   { role: 'custodian', path: '/custodian/inventory', heading: 'Inventory' },
   { role: 'custodian', path: '/custodian/items/1/history', heading: /LAP-001/ },
+  { role: 'custodian', path: '/custodian/reports', heading: 'Reports' }, // F-12 (#93)
   { role: 'borrower', path: '/no-such-page', heading: 'Page not found' },
 ] as const;
 
