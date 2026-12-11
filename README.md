@@ -97,7 +97,7 @@ E2E_PASSWORD="<your seed password>" E2E_DATABASE_URL="<DATABASE_URL from server/
 
 PowerShell: set `$env:E2E_PASSWORD` and `$env:E2E_DATABASE_URL` first, then run `npm run test:e2e -w client`.
 
-**A spec is skipped, not failed, when `E2E_PASSWORD` is missing** (the specs that reset data are also skipped without `E2E_DATABASE_URL`). A run without them can therefore look green, so check the summary: the full suite is **51 tests, 0 skipped**. To save screenshots for the report, also set `E2E_EVIDENCE_DIR` to an existing folder.
+**A spec is skipped, not failed, when `E2E_PASSWORD` is missing** (the specs that reset data are also skipped without `E2E_DATABASE_URL`). A run without them can therefore look green, so check the summary: the full suite is **53 tests, 0 skipped**. To save screenshots for the report, also set `E2E_EVIDENCE_DIR` to an existing folder.
 
 CI runs the same suites on every Pull Request in the `e2e` job of `.github/workflows/ci-docker.yml` (TD-1): a throw-away PostgreSQL, the seed, the production build served on port 3000, and Chromium. That job fails if any spec is skipped.
 
