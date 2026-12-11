@@ -12,6 +12,7 @@
 | Version | Date | Change |
 |---|---|---|
 | v0.1 | 2026-11-28 | Contract written before implementation |
+| v0.2 | 2026-12-10 | TEST-11-07 written (`npm run test:perf`); the time includes HTTP, auth and JSON, after 10 warm-up calls |
 
 ## 1. Purpose and scope
 
@@ -75,7 +76,7 @@ Every signed-in user (unchanged F-03 rule).
 | TEST-11-04 | AC-11-04 | API | › "invalid parameters" (table) | — | bad values | 400 with field |
 | TEST-11-05 | AC-11-05 | API | › "retired items are hidden" | Retire LAP-003 | `q=LAP` | LAP-003 absent |
 | TEST-11-06 | AC-11-06 | Component | `CatalogPage.test.tsx` › "search and filters" | Mocked API | type, select, clear | requests carry the right query; count text |
-| TEST-11-07 | NFR-07 | Performance | `server/tests/perf/catalog.perf.ts` (planned, Sprint 3) | 200 items | 200 GETs | p95 < 500 ms |
+| TEST-11-07 | NFR-07 | Performance | `server/tests/perf/catalog.perf.ts` (`npm run test:perf`) | 200 items over every category, location and listable status | 10 warm-up calls, then 200 sequential GETs over HTTP, mixing search, filters and pages | p95 < 500 ms; timings written to `server/perf-results/catalog.json` |
 
 ## 10. Definition of Done
 

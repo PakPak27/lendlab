@@ -275,3 +275,46 @@ body {
     padding-bottom: 0.5rem;
   }
 }
+
+/* ---- F-13 (Sprint 3): item loan history timeline ---- */
+.history-timeline {
+  position: relative;
+  padding: 0.75rem 1rem 0.75rem 2.25rem;
+  margin: 0;
+}
+
+.history-timeline::before {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  bottom: 1.25rem;
+  left: 1.05rem;
+  width: 2px;
+  background: var(--ll-line);
+}
+
+.history-entry {
+  position: relative;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--ll-line);
+}
+
+.history-entry:last-child {
+  border-bottom: 0;
+}
+
+.history-dot {
+  position: absolute;
+  left: -1.55rem;
+  top: 1.05rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--ll-surface);
+}
+
+.history-dates {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+}

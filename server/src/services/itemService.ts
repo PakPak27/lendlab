@@ -1,13 +1,22 @@
 import type { ItemStatus, Prisma } from '@prisma/client';
 import { AppError } from '../lib/errors.js';
 import { prisma } from '../lib/prisma.js';
+import {
+  CATALOG_STATUSES,
+  type CatalogItem,
+  type CatalogItemDetail,
+  type CatalogListResponse,
+  type CatalogStatus,
+  type CategoriesResponse,
+  type LocationRef,
+} from '../contracts/catalog.js';
 
 // F-03 Equipment Catalog. Read-only; visible to every signed-in user.
 // Privacy (contract section 3): only the item's own status is returned, never who requested or borrowed it.
+// TD-3 (#87): the response types come from the shared contract in src/contracts/catalog.ts.
 
 // Statuses that may be used as a catalog filter. RETIRED items never appear in the catalog.
-export const CATALOG_STATUSES = ['AVAILABLE', 'RESERVED', 'ON_LOAN', 'MAINTENANCE'] as const;
-export type CatalogStatus = (typeof CATALOG_STATUSES)[number];
+export { CATALOG_STATUSES, type CatalogStatus };
 
 const catalogSelect = {
   id: true,
@@ -30,7 +39,7 @@ export interface CatalogQuery {
   pageSize?: number;
 }
 
-export async function listCatalogItems(query: CatalogQuery = {}) {
+export async function listCatalogItems(query: CatalogQuery = {}): Promise<CatalogListResponse> {
   const page = query.page ?? 1;
   const pageSize = query.pageSize ?? 20;
   const text = query.q?.trim();
@@ -60,23 +69,24 @@ export async function listCatalogItems(query: CatalogQuery = {}) {
     prisma.item.count({ where }),
   ]);
   // Fixed key order in each item: id, assetTag, name, category, location, status.
-  const items = rows.map(({ id, assetTag, name, category, location, status: s }) => ({
+  // The where clause never lets RETIRED through, so the status is a CatalogStatus.
+  const items = rows.map(({ id, assetTag, name, category, location, status: s }): CatalogItem => ({
     id,
     assetTag,
     name,
     category,
     location,
-    status: s,
+    status: s as CatalogStatus,
   }));
   return { items, page, pageSize, total };
 }
 
 // F-11: locations for the catalog's Location filter.
-export async function listLocations() {
+export async function listLocations(): Promise<LocationRef[]> {
   return prisma.location.findMany({ select: { id: true, code: true, name: true }, orderBy: { code: 'asc' } });
 }
 
-export async function getCatalogItem(id: number) {
+export async function getCatalogItem(id: number): Promise<CatalogItemDetail> {
   const item = await prisma.item.findFirst({
     where: { id, ...notRetired },
     // CHG-01: the detail also returns the category's maximum loan length for the request form.
@@ -86,9 +96,9 @@ export async function getCatalogItem(id: number) {
   if (!item) {
     throw new AppError(404, 'ITEM_NOT_FOUND', 'The requested item was not found.');
   }
-  return item;
+  return { ...item, status: item.status as CatalogStatus }; // notRetired: never RETIRED
 }
 
-export async function listCategories() {
+export async function listCategories(): Promise<CategoriesResponse> {
   return prisma.category.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } });
 }

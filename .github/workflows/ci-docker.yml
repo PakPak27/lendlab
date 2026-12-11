@@ -4,6 +4,7 @@
 # workflow from deploy.yml, so nothing is deployed unless these checks pass.
 # Steps: install -> Prisma client -> server unit + API tests (real PostgreSQL)
 # -> client component tests -> type checks -> production build -> Docker build.
+# A second job, `e2e`, runs the Playwright suites against the production build (TD-1).
 # It deploys nothing and needs no secrets.
 #
 # The job id `test-and-docker` is the required status check in the ruleset for
@@ -94,6 +95,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: npm run test:api --workspace server
 
+      # NFR-07 (TEST-11-07): catalog p95 < 500 ms with 200 items; the timings are printed in the log.
+      - name: Test server (performance, NFR-07)
+        if: ${{ !cancelled() }}
+        run: npm run test:perf --workspace server
+
       - name: Test client (components)
         if: ${{ !cancelled() }}
         run: npm run test --workspace client
@@ -109,3 +115,100 @@ jobs:
       # The image is only built here, not pushed (deploy.yml pushes it).
       - name: Build the production Docker image
         run: docker build -t lendlab:ci .
+
+  # TD-1 (Issue #85): the Playwright E2E suites on every PR, against the
+  # production build served by the server, like the deployed site.
+  # A separate job so the required check `test-and-docker` is unchanged.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    # Throw-away database for E2E only (not a real secret).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: lendlab
+          POSTGRES_PASSWORD: lendlab
+          POSTGRES_DB: lendlab_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lendlab"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://lendlab:lendlab@localhost:5432/lendlab_e2e?schema=public
+      # CI-only demo password for the throw-away database; never used anywhere else.
+      DEMO_USER_PASSWORD: ci-demo-password-only
+      E2E_PASSWORD: ci-demo-password-only
+      E2E_DATABASE_URL: postgresql://lendlab:lendlab@localhost:5432/lendlab_e2e?schema=public
+      E2E_BASE_URL: http://localhost:3000
+      NODE_ENV: production
+      PORT: "3000"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      # devDependencies (Playwright, tsx) are needed even though the server runs in production mode.
+      - name: Install dependencies (npm workspaces)
+        run: npm ci --include=dev
+
+      - name: Generate the Prisma client
+        run: npx --workspace server prisma generate
+
+      - name: Migrate and seed the E2E database
+        run: |
+          npm run db:deploy --workspace server
+          npm run db:seed --workspace server
+
+      - name: Production build
+        run: npm run build
+
+      - name: Install Chromium for Playwright
+        run: npx --workspace client playwright install --with-deps chromium
+
+      - name: Start the server (serves the built client)
+        run: |
+          nohup npm run start --workspace server > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:3000/api/health > /dev/null && exit 0
+            sleep 2
+          done
+          cat server.log
+          exit 1
+
+      # A skipped spec would look green (README, "End-to-end tests"), so a skip fails the job too.
+      - name: Run the E2E suites
+        run: |
+          set -o pipefail
+          npm run test:e2e --workspace client 2>&1 | tee e2e.log
+          if grep -Eq '[0-9]+ skipped' e2e.log; then
+            echo "::error::Some E2E specs were skipped; every spec must run in CI."
+            exit 1
+          fi
+
+      - name: Server log
+        if: ${{ failure() }}
+        run: cat server.log
+
+      - name: Upload the Playwright report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            client/playwright-report/
+            client/test-results/
+          retention-days: 7

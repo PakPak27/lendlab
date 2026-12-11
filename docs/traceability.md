@@ -31,9 +31,9 @@ Sprint 1 rows link to acceptance criteria (AC) and tests (TEST). Later-sprint ro
 | FR-13 | Add / edit items | F-10 | 2 | AC-10-01…04, AC-10-08 / TEST-10-02…05, TEST-10-09 |
 | FR-14 | Change item status | F-10 | 2 | AC-10-05, AC-10-06 / TEST-10-01, TEST-10-06, TEST-10-07 |
 | FR-15 | Search and filter catalog | F-11 | 3 | AC-11-01…06 / TEST-11-01…06 |
-| FR-16 | Inventory summary | F-12 | 3 | AC-12-01 / TEST-12-01 (planned) |
-| FR-17 | Loan report | F-12 | 3 | AC-12-02…05 / TEST-12-02…06 (planned) |
-| FR-18 | Item loan history | F-13 | 3 | AC-13-01…04 / TEST-13-01…04 (planned) |
+| FR-16 | Inventory summary | F-12 | 3 | AC-12-01 / TEST-12-01 |
+| FR-17 | Loan report | F-12 | 3 | AC-12-02…05 / TEST-12-02…06 |
+| FR-18 | Item loan history | F-13 | 3 | AC-13-01…04 / TEST-13-01…04 |
 | FR-19 | Custodian views active loans | F-07 | 2 | AC-07-01 / TEST-07-01, TEST-07-07 |
 
 ## 2. Business rules
@@ -65,10 +65,10 @@ Sprint 1 rows link to acceptance criteria (AC) and tests (TEST). Later-sprint ro
 | NFR-04 | 8 h expiry; logout revokes | F-01 | 1 | AC-01-04, AC-01-05 / TEST-01-05, TEST-01-06, TEST-01-07 |
 | NFR-05 | No double reservation / loan under concurrency | F-04, F-05, F-06, F-07, F-09 | 1, 2 | AC-04-03, AC-05-04, AC-06-06, AC-07-04, AC-09-06 / TEST-04-03, TEST-04-04, TEST-05-04, TEST-05-06, TEST-06-06, TEST-07-04, TEST-09-06 |
 | NFR-06 | Data survives restart and redeploy | SYS-01, SYS-02 | 1 / Lab 5 | SIT-02 (manual, Sprint 1); Lab 5 C-05 |
-| NFR-07 | Catalog p95 < 500 ms at 200 items | F-11 | 3 | TEST-11-07 (planned, Sprint 3) |
+| NFR-07 | Catalog p95 < 500 ms at 200 items | F-11 | 3 | TEST-11-07 |
 | NFR-08 | Usable at 375 px and 1280 px | SYS-03 | 2 / 3 | AC-S3-01…03 / TEST-S3-01…03 |
 | NFR-09 | Settings from environment; no secrets in Git | SYS-01, SYS-02 | 1 / Lab 5 | SDS §8 review; `.env.example`; Lab 5 C-03 |
-| NFR-10 | Keyboard and contrast | SYS-03 | 3 | AC-S3-04…06 / TEST-S3-04…06 (planned) |
+| NFR-10 | Keyboard and contrast | SYS-03 | 3 | AC-S3-04…06 / TEST-S3-04…06 |
 | NFR-11 | Standard JSON error shape | SYS-01 | 1 | Asserted in every negative API test (e.g. TEST-01-02, TEST-04-02) |
 | NFR-12 | Docker image on Cloud Run + Cloud SQL | SYS-02 | Lab 5 | Lab 5 evidence |
 
@@ -100,12 +100,12 @@ Status words: **Planned** (contract and tests specified, not implemented), **Imp
 | FR-12, BR-11, BR-12 | F-08 | 2 | `overdue.test.ts` (unit + API), `MyBorrowingPage.test.tsx`, `RequestPage.test.tsx` | Tested | PR #69 CI 46138578909 pass |
 | BR-08 | F-09 | 2 | `borrowingLimit.test.ts` (unit + API), `MyBorrowingPage.test.tsx`, `RequestPage.test.tsx` | Tested | PR #70 CI 46138977559 pass |
 | FR-13, FR-14, BR-13, BR-05 | F-10 | 2 | `itemStatus.test.ts` (unit), `inventory.test.ts` (API), `InventoryPage.test.tsx` | Tested | PR #71 CI 46139536222 pass |
-| NFR-08 | SYS-03 | 2 | `client/e2e/responsive.spec.ts` (Playwright, 17 checks) | Checked (local E2E; not in CI) | 17/17 on the dev servers, commit `7390a49` |
+| NFR-08 | SYS-03 | 2 | `client/e2e/responsive.spec.ts` (Playwright, 17 checks) | Tested (E2E in CI, `e2e` job, #85) | 17/17 on the dev servers, commit `7390a49` |
 | FR-15 | F-11 | 3 | `search.test.ts` (API), `CatalogPage.test.tsx` | Tested | PR #72 CI 46140036141 pass |
-| NFR-07 | F-11 | 3 | TEST-11-07 timing script | Planned | — |
-| FR-16, FR-17 | F-12 | 3 | `reports.test.ts`, `reportRange.test.ts`, `ReportsPage.test.tsx` | Planned | — |
-| FR-18 | F-13 | 3 | `history.test.ts`, `ItemHistoryPage.test.tsx` | Planned | — |
-| NFR-10 | SYS-03 | 3 | `client/e2e/a11y.spec.ts` (keyboard, labels, axe) | Planned | — |
+| NFR-07 | F-11 | 3 | `server/tests/perf/catalog.perf.ts` (`npm run test:perf`, 200 items, 200 GETs over HTTP) | Tested (local + CI step) | Local 10 Dec: p95 7.6 ms, max 15.4 ms (limit 500 ms); issue #83 |
+| FR-16, FR-17 | F-12 | 3 | `server/tests/api/reports.test.ts` (API, 7), `server/tests/unit/reportRange.test.ts` (unit, 14), `client/src/pages/ReportsPage.test.tsx` (component, 4); `/custodian/reports` in `client/e2e/responsive.spec.ts` | Tested | PR #93 CI 48831125239 pass (E2E 32 passed, 0 skipped) |
+| FR-18 | F-13 | 3 | `history.test.ts` (API), `ItemHistoryPage.test.tsx`, `InventoryPage.test.tsx` | Tested | PR #81 CI 47199519646 pass |
+| NFR-10 | SYS-03 | 3 | `client/e2e/a11y.spec.ts` (E2E, 21: TEST-S3-04 labels and headings on 10 pages, TEST-S3-05 keyboard journey, TEST-S3-06 axe WCAG 2.1 A/AA on 10 pages, `/custodian/reports` included) | Tested | PR #94 CI 48845726912 pass (E2E 49 passed, 0 skipped); axe found no serious or critical violations; dialogs fixed for focus and Esc |
 | NFR-06, NFR-09, NFR-12 | SYS-01, SYS-02 | 1 / Lab 5 | Post-deploy checks, pipeline, `.env.example` review | Checked (manual + pipeline) | Lab 5 evidence (C-03, C-05); a re-check is planned after the Deliverable 2 release is deployed |
 
-**Coverage gaps at this checkpoint:** F-12, F-13, NFR-07 and NFR-10 are planned (Sprint 3, target 13 December). E2E tests (Sprint 1 journey and SYS-03) run locally, not in CI.
+**Coverage gaps at this checkpoint:** none of the planned Sprint 3 items are left once PR #94 is merged (F-12 and NFR-10 are tested). E2E tests (Sprint 1 journey, SYS-03 and the rest of `client/e2e`) run in CI in the `e2e` job (TD-1, #85).

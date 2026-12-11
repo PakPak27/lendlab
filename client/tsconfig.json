@@ -10,7 +10,10 @@
     "noEmit": true,
     "isolatedModules": true,
     "resolveJsonModule": true,
-    "types": ["vitest/globals", "@testing-library/jest-dom"]
+    "types": ["vitest/globals", "@testing-library/jest-dom"],
+    "paths": {
+      "@contracts/*": ["../server/src/contracts/*"]
+    }
   },
   "include": ["src", "e2e", "vite.config.ts", "playwright.config.ts"]
 }

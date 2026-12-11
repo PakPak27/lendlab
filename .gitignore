@@ -32,3 +32,6 @@ Thumbs.db
 
 # Vite dependency cache (created by the dev server; never commit)
 .vite/
+
+# NFR-07 timing output (npm run test:perf)
+perf-results/

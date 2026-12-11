@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, apiFetch } from '../api/client';
+import Dialog from '../components/Dialog';
 
 interface QueueRow {
   id: number;
@@ -184,8 +185,7 @@ export default function CustodianRequestsPage() {
       )}
 
       {rejecting && (
-        <>
-          <div className="modal d-block" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="reject-title">
+        <Dialog labelledBy="reject-title" onClose={() => setRejecting(null)} busy={busy}>
             <div className="modal-dialog">
               <div className="modal-content">
                 <div className="modal-header">
@@ -228,14 +228,11 @@ export default function CustodianRequestsPage() {
                 </div>
               </div>
             </div>
-          </div>
-          <div className="modal-backdrop show" />
-        </>
+        </Dialog>
       )}
 
       {confirming && (
-        <>
-          <div className="modal d-block" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <Dialog labelledBy="confirm-title" onClose={() => setConfirming(null)} busy={busy}>
             <div className="modal-dialog">
               <div className="modal-content">
                 <div className="modal-header">
@@ -259,9 +256,7 @@ export default function CustodianRequestsPage() {
                 </div>
               </div>
             </div>
-          </div>
-          <div className="modal-backdrop show" />
-        </>
+        </Dialog>
       )}
     </div>
   );

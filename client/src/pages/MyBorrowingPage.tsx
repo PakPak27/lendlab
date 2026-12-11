@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
-import { cancelBorrowRequest, fetchMyRequests, type BorrowRequest } from '../api/requests';
+import { cancelBorrowRequest, fetchMyRequests, type BorrowRequest, type RequestStatus } from '../api/requests';
 import { formatDateTime } from '../lib/format';
+import Dialog from '../components/Dialog';
 
 // F-04 My Borrowing (/my): the signed-in borrower's own requests and loans (FR-06, BR-06).
 
@@ -11,8 +12,8 @@ type State =
   | { kind: 'error'; message: string }
   | { kind: 'loaded'; requests: BorrowRequest[] };
 
-// Status text shown to the borrower (contract section 6).
-export function borrowingStatus(r: BorrowRequest): { label: string; className: string } {
+// Status text shown to the borrower (contract section 6); F-13 reuses it for the item history.
+export function borrowingStatus(r: { status: RequestStatus; loan: { status: 'ACTIVE' | 'RETURNED' } | null }): { label: string; className: string } {
   if (r.status === 'PENDING') return { label: 'Pending', className: 'text-bg-warning' };
   if (r.status === 'FULFILLED' && r.loan?.status === 'ACTIVE') return { label: 'On loan', className: 'text-bg-primary' };
   if (r.status === 'FULFILLED' && r.loan?.status === 'RETURNED') return { label: 'Returned', className: 'text-bg-secondary' };
@@ -178,8 +179,7 @@ export default function MyBorrowingPage() {
       )}
 
       {cancelling && (
-        <>
-          <div className="modal d-block" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+        <Dialog labelledBy="cancel-title" onClose={() => setCancelling(null)} busy={busy}>
             <div className="modal-dialog">
               <div className="modal-content">
                 <div className="modal-header">
@@ -200,9 +200,7 @@ export default function MyBorrowingPage() {
                 </div>
               </div>
             </div>
-          </div>
-          <div className="modal-backdrop show" />
-        </>
+        </Dialog>
       )}
     </div>
   );
