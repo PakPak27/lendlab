@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { cancelBorrowRequest, fetchMyRequests, type BorrowRequest, type RequestStatus } from '../api/requests';
 import { formatDateTime } from '../lib/format';
+import Dialog from '../components/Dialog';
 
 // F-04 My Borrowing (/my): the signed-in borrower's own requests and loans (FR-06, BR-06).
 
@@ -178,8 +179,7 @@ export default function MyBorrowingPage() {
       )}
 
       {cancelling && (
-        <>
-          <div className="modal d-block" tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="cancel-title">
+        <Dialog labelledBy="cancel-title" onClose={() => setCancelling(null)} busy={busy}>
             <div className="modal-dialog">
               <div className="modal-content">
                 <div className="modal-header">
@@ -200,9 +200,7 @@ export default function MyBorrowingPage() {
                 </div>
               </div>
             </div>
-          </div>
-          <div className="modal-backdrop show" />
-        </>
+        </Dialog>
       )}
     </div>
   );
